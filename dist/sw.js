@@ -1,4 +1,4 @@
-const CACHE="allerlens-static-suvali-v172-dining-card";
+const CACHE="allerlens-static-suvali-v173-dining-card-layout";
 const ASSETS=["./","./index.html","./app.js","./allergy-card.js","./dining.js","./account-ui.js","./profile-prefs.js","./auth-flow.js","./cloud-store.js","./cloud-config.js","./vendor/cloud-sdk.mjs","./engine.js","./recipe-catalog.js","./barcode-utils.js","./local-ai.js","./nova-ai.js","./nova-evidence.js","./nova-config.js","./vendor/zxing.mjs","./style.css","./culinary.css","./samples/barcode.png","./samples/label.png","./manifest.webmanifest","./assets/salad-bowl.jpg","./samples/pizza.jpg","./assets/suvali-icon-192.png","./assets/suvali-icon-512.png","./assets/DMSans_400Regular.ttf","./assets/DMSans_700Bold.ttf","./assets/Fraunces_400Regular.ttf","./assets/Fraunces_700Bold.ttf"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith("allerlens-static-")&&k!==CACHE).map(k=>caches.delete(k))))));

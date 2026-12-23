@@ -34,7 +34,15 @@ test('culinary home, scan selection and task views keep scan controls and eviden
 test('offline shell contains all new theme assets and versioned cache',()=>{
  const sw=readFileSync(new URL('../dist/sw.js',import.meta.url),'utf8');
  const html=readFileSync(new URL('../dist/index.html',import.meta.url),'utf8');
- assert.match(sw,/suvali-v172-dining-card/);assert.match(sw,/culinary\.css/);assert.match(html,/culinary\.css/);
+ assert.match(sw,/suvali-v173-dining-card-layout/);assert.match(sw,/culinary\.css/);assert.match(html,/culinary\.css/);
  const assets=sw.match(/const ASSETS=(\[.*?\]);/)[1];
  for(const p of JSON.parse(assets))if(p!=='./')assert.ok(readFileSync(new URL('../dist/'+p,import.meta.url)).length,p);
+});
+
+test('dining card overrides fixed site-header height and legacy inner padding',()=>{
+ const css=readFileSync(new URL('../dist/culinary.css',import.meta.url),'utf8');
+ assert.match(css,/\.passport-card\s*\{[^}]*padding:0/);
+ assert.match(css,/\.passport-card \.passport-top\s*\{[^}]*height:auto/);
+ assert.match(css,/\.passport-card h2\s*\{[^}]*overflow-wrap:anywhere/);
+ assert.match(css,/\.passport-present-dialog\s*\{[^}]*max-height:calc\(100dvh - 48px\)[^}]*overflow:auto/);
 });
