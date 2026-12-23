@@ -1,0 +1,61 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {PGlite} from '@electric-sql/pglite';
+test('PostgreSQL migration and two-account RLS, family isolation, opt-out, deletion', async()=>{
+  const db=new PGlite();
+  try{
+    await db.exec(`create role anon; create role authenticated; create schema auth;
+      create table auth."user"(id text primary key);
+      insert into auth."user" values ('alice'),('bob');
+      create function auth.uid() returns text language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')$$;
+      grant usage on schema auth to authenticated, anon; grant execute on function auth.uid() to authenticated, anon;`);
+    await db.exec(await readFile(new URL('../migrations/20261222195000_allerlens_profiles.sql',import.meta.url),'utf8'));
+    await db.exec(await readFile(new URL('../migrations/20261222195100_bound_profile_history.sql',import.meta.url),'utf8'));
+    async function user(id){await db.exec('reset role');await db.query("select set_config('request.jwt.claim.sub',$1,false)",[id]);await db.exec('set role authenticated')}
+    const q=async(s,p=[]) => (await db.query(s,p)).rows;
+    await db.exec('set role anon');
+    await assert.rejects(q('select * from allerlens_profiles'),/permission denied/);
+    await assert.rejects(q('select * from allerlens_scans'),/permission denied/);
+    await user('alice');
+    const [a]=await q("insert into allerlens_profiles(name,is_self,selected) values ('Alice',true,array['Milk']) returning *");
+    const [family]=await q("insert into allerlens_profiles(name,selected) values ('Family',array['Peanut']) returning *");
+    await assert.rejects(q("insert into allerlens_profiles(name,is_self) values ('Duplicate',true)"),/duplicate key/);
+    const [scan]=await q("insert into allerlens_scans(profile_id,result) values ($1,'{\"title\":\"sample\"}') returning *",[family.id]);
+    // Simulate an existing deployment: apply the additive migration AFTER old data exists.
+    await db.exec('reset role');
+    await db.exec(await readFile(new URL('../migrations/20261223183000_profile_personalization.sql',import.meta.url),'utf8'));
+    await user('alice');
+    const [existing]=await q('select * from allerlens_profiles where id=$1',[a.id]);
+    assert.equal(existing.avatar_theme,'peach');assert.equal(existing.card_language,'en');assert.deepEqual(existing.selected,['Milk']);
+    await q("update allerlens_profiles set avatar_theme='sage',relationship='child',card_language='es' where id=$1",[family.id]);
+    await assert.rejects(q("update allerlens_profiles set avatar_theme='invalid' where id=$1",[family.id]),/check constraint/);
+    const [customized]=await q('select * from allerlens_profiles where id=$1',[family.id]);
+    assert.equal(customized.avatar_theme,'sage');assert.equal(customized.card_language,'es');assert.equal(customized.relationship,'child');assert.deepEqual(customized.selected,['Peanut']);
+    await user('bob');
+    const [b]=await q("insert into allerlens_profiles(name,is_self) values ('Bob',true) returning *");
+    assert.deepEqual((await q('select name from allerlens_profiles')).map(r=>r.name),['Bob']);
+    assert.equal((await q('select * from allerlens_scans')).length,0);
+    assert.equal((await q("update allerlens_profiles set name='stolen' where id=$1 returning id",[a.id])).length,0);
+    assert.equal((await q("update allerlens_profiles set avatar_theme='plum',card_language='pt' where id=$1 returning id",[family.id])).length,0);
+    assert.equal((await q('delete from allerlens_profiles where id=$1 returning id',[family.id])).length,0);
+    assert.equal((await q('delete from allerlens_scans where id=$1 returning id',[scan.id])).length,0);
+    await assert.rejects(q("insert into allerlens_profiles(owner_id,name) values ('alice','Fake')"),/row-level security/);
+    await assert.rejects(q("insert into allerlens_scans(profile_id,result) values ($1,'{}')",[family.id]),/row-level security|foreign key/);
+    await q('update allerlens_profiles set remember_history=false where id=$1',[b.id]);
+    await assert.rejects(q("insert into allerlens_scans(profile_id,result) values ($1,'{}')",[b.id]),/row-level security/);
+    await user('alice');
+    assert.equal((await q('select * from allerlens_profiles')).length,2);
+    assert.equal((await q('select * from allerlens_scans where profile_id=$1',[a.id])).length,0);
+    assert.equal((await q('select * from allerlens_scans where profile_id=$1',[family.id])).length,1);
+    for(let i=0;i<45;i++)await q("insert into allerlens_scans(profile_id,result) values ($1,'{}')",[family.id]);
+    assert.equal((await q('select * from allerlens_scans where profile_id=$1',[family.id])).length,40);
+    for(let i=0;i<6;i++)await q("insert into allerlens_profiles(name) values ('Test family')");
+    await assert.rejects(q("insert into allerlens_profiles(name) values ('Ninth')"),/Profile limit/);
+    await q('delete from allerlens_profiles where id=$1',[family.id]);
+    assert.equal((await q('select * from allerlens_scans')).length,0);
+    await db.exec('reset role');await db.exec("delete from auth.\"user\" where id='alice'");
+    await user('alice');assert.equal((await q('select * from allerlens_profiles')).length,0);
+    await user('bob');assert.equal((await q('select * from allerlens_profiles')).length,1);
+  }finally{await db.close()}
+});

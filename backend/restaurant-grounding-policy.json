@@ -1,0 +1,7 @@
+{
+  "Version":"2012-10-17",
+  "Statement":[
+    {"Effect":"Allow","Action":"bedrock:InvokeModel","Resource":"arn:aws:bedrock:us-east-1:ACCOUNT_ID:inference-profile/us.amazon.nova-2-lite-v1:0"},
+    {"Effect":"Allow","Action":"bedrock:InvokeTool","Resource":"arn:aws:bedrock::ACCOUNT_ID:system-tool/amazon.nova_grounding"}
+  ]
+}

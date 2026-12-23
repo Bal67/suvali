@@ -1,0 +1,8 @@
+node_modules/
+.amplify/
+.env*
+*.zip
+.DS_Store
+.secrets/
+__pycache__/
+*.pyc

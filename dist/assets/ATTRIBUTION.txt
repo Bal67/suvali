@@ -1,0 +1,4 @@
+salad-bowl.jpg: "Salad bowl, Kiedrich" by Gerda Arendt, Wikimedia Commons, CC0 1.0 Universal. Cropped, resized and re-encoded to omit embedded metadata.
+https://commons.wikimedia.org/wiki/File:Salad_bowl,_Kiedrich.jpg
+https://creativecommons.org/publicdomain/zero/1.0/
+DM Sans and Fraunces: SIL Open Font License 1.1, included license texts.

@@ -1,0 +1,24 @@
+{
+  "name": "Suvali \u2014 Food Allergy Companion",
+  "short_name": "Suvali",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFF4E8",
+  "theme_color": "#A44335",
+  "description": "Investigate food ingredients and possible allergens with Amazon Nova and on-device tools.",
+  "icons": [
+    {
+      "src": "assets/suvali-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/suvali-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

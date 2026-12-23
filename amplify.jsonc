@@ -1,0 +1,22 @@
+{
+  "name": "allerlens",
+  "deploy": {
+    "install": "npm ci --no-audit --no-fund",
+    "build": "npm run build",
+    "output_directory": "dist"
+  },
+  "backend": {
+    "auth": {
+      "appName": "Suvali",
+      "emailAndPassword": {
+        "enabled": true,
+        "minPasswordLength": 12,
+        "requireEmailVerification": true
+      }
+    },
+    "database": {
+      "maxBackendCapacityUnits": 1,
+      "backupRetentionDays": 1
+    }
+  }
+}
