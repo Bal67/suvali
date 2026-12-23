@@ -1,0 +1,92 @@
+# Suvali
+
+**Know your food. Know what to verify.** Suvali is a food-allergy investigation companion for grocery shopping, cooking and dining out. Built for the AWS Amplify Your Ideas Competition, Social Good category.
+
+[Try the live Suvali preview](https://preview-c6aq--allerlens.amplify.app/)
+
+## What it does
+
+- Scan or enter barcodes to retrieve available product ingredients and allergen declarations from Open Food Facts.
+- Photograph ingredient labels and review the extracted text before checking it.
+- Use Amazon Nova 2 Lite to suggest possible dish identities and typical ingredients from food photos; an optional on-device Food-101 classifier is a fallback.
+- Photograph, paste or look up restaurant menus. Nova grounding returns public menu sources; equivalent requests can reuse a source-linked, six-hour DynamoDB cache.
+- Compare evidence against personal or family allergy profiles, generate an allergy card, and optionally save scan history. A guest can investigate without signing up.
+
+**Important:** Suvali does not determine whether food is safe to eat. Photos and recipe models cannot confirm actual ingredients or cross-contact. Always verify the current label and preparation with the manufacturer or food preparer. The prototype has not been clinically validated.
+
+## Try it locally
+
+Node.js 22+ and Python 3.11+ recommended. The prebuilt guest UI needs no AWS keys.
+
+```sh
+npm ci
+npm run build
+npm test
+python3 -m unittest discover -s tests -p test_nova_handler.py
+npm run serve
+```
+
+Visit http://localhost:8000. Camera access needs HTTPS or localhost. External barcode, OCR and model data require internet access. With no cloud configuration, guest mode, local recognition and manual checks remain available; cloud accounts and restaurant search are disabled. Never use real allergy data in a demo account.
+
+## Architecture
+
+```mermaid
+flowchart TD
+  User[Responsive browser app] --> Amplify[AWS Amplify Gen 3 hosting]
+  User --> Evidence[Local deterministic evidence engine]
+  User --> OFF[Open Food Facts barcode lookup]
+  User --> Local[Browser OCR and Food-101 fallback]
+  User --> Auth[Amplify Auth and Data API]
+  Auth --> DB[(Managed PostgreSQL with RLS)]
+  User --> HTTP[API Gateway HTTP API]
+  HTTP --> Lambda[Bounded Lambda handler]
+  Lambda --> DDB[(DynamoDB reservations and menu cache)]
+  Lambda --> Nova[Amazon Bedrock Nova 2 Lite]
+  Nova --> Grounding[Nova web grounding]
+```
+
+The app distinguishes explicit ingredient-term matches, advisory statements, typical recipe possibilities and missing evidence. Menu snapshots contain public menu data only, not allergy profiles or personal results. Images sent to Nova are resized in the browser and not persisted by the Lambda handler. Cloud authentication uses email verification and account-specific PostgreSQL row-level security; history is opt-in.
+
+## Configure and deploy your own copy
+
+The checked-in source is sanitized for independent deployment. Existing live infrastructure identifiers, publishable key and API endpoint are deliberately absent. Set your own public build configuration:
+
+| Variable | Purpose |
+| --- | --- |
+| AMPLIFY_BACKEND_URL | Your Amplify Gen 3 backend HTTPS endpoint (injected by Amplify) |
+| AMPLIFY_BACKEND_PUBLISHABLE_KEY | Client publishable key, not an AWS credential (injected by Amplify) |
+| SUVALI_AUTH_ORIGIN | Optional stable HTTPS app origin for email verification/reset |
+| SUVALI_NOVA_ENDPOINT | Optional HTTPS API Gateway POST endpoint for the Nova handler |
+
+Follow the current [AWS Amplify Gen 3 tutorial](https://docs.aws.amazon.com/amplify/latest/userguide/deploy-with-ai-agents.html) to install AWS CLI v2 and the Agent Toolkit skill. Check your own account/region and use a new app name; never overwrite an app with the same name.
+
+```sh
+aws agent-toolkit add-skill --skill-name aws-amplify
+# Restart your coding agent, and ask it to use the installed skill.
+npm run build
+npm test
+```
+
+The `amplify.jsonc` config specifies verified email/password auth and a one-BCU backend; the SQL migrations define data and RLS. For prebuilt hosting, zip the **contents** of `dist/` with index.html at the archive root. Use Amplify's existing/new preview environment and the documented prebuilt artifact upload flow. To create a backend, use Amplify Gen 3 full-stack setup/migrations first. The app source is already in dist; a conventional CLI source deployment excludes deploy.output_directory, so move the source to an input directory and adapt the build before using automatic source packaging.
+
+The Nova backend is opt-in. See [backend setup](backend/README.md) before creating separately metered resources. The included Lambda function template expects an existing execution role, usage table and API. It does not provision all supporting infrastructure. The repo does not include credentials, real user data, private Figma files, or production configuration.
+
+## Cost and reliability
+
+The hackathon deployment uses the Amplify Basic plan with no monthly plan fee and AWS account Free plan. Separate services are metered. On December 23, 2026, account-wide AWS Cost Explorer reported roughly $0.01 estimated gross month-to-date charges before credits and billing delays. A $10 budget alerts at 70% and 90%; alerts are not a hard cap.
+
+Server-side lifetime and daily reservation limits apply even to guests. Grounded menu searches are weighted; the cache has separately bounded hits and an atomic lease to prevent duplicate paid searches. Monitor API Gateway, Lambda, DynamoDB, Bedrock and hosting actual usage. Never enable overage or upgrade a plan without reviewing costs.
+
+## Tests
+
+The deterministic suite includes ingredient and barcode validation, evidence boundaries, menu cache expiry/citations/atomic reservations, auth callback logic, and PostgreSQL two-account isolation, history opt-out and deletion. Optional Playwright browser tests under tests/ require an installed Chromium; some use live services or a simulated camera. Run live tests only against an authorized test environment, with explicit ALLERLENS_URL. The privileged cloud-smoke script creates disposable test accounts and is not part of offline tests. Physical mobile camera and clinical validation remain separate.
+
+## Sources and license
+
+Original Suvali application code is MIT-licensed; see LICENSE. Third-party dependencies, images and font assets retain their own licenses and notices under dist/assets, dist/samples and dist/vendor/notices. No third-party content is relicensed.
+
+- [AWS Amplify](https://docs.aws.amazon.com/amplify/latest/userguide/welcome.html)
+- [Amazon Bedrock](https://aws.amazon.com/bedrock/)
+- [Open Food Facts](https://openfoodfacts.github.io/documentation/)
+- [Food-101 ONNX model](https://huggingface.co/onnx-community/swin-finetuned-food101-ONNX)
+- [FDA food allergy information](https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/food-allergies)
