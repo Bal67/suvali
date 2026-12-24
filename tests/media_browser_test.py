@@ -41,7 +41,7 @@ def choose_allergens(page):
  for name in ['Milk','Peanut','Wheat','Tree nuts']:
   page.locator('[data-allergen="'+name+'"]').click()
  page.locator('#remember-history').uncheck()
- page.get_by_role('button',name='Done · back to scan').click()
+ page.get_by_role('button',name='Done · back to home').click()
 try:
  with sync_playwright() as p:
   b=open_browser(p,[]);page=get_page(b);choose_allergens(page)
@@ -61,7 +61,7 @@ try:
   page.locator('#barcode-upload').set_input_files(str(ROOT/'tests/fixtures/no-barcode.png'))
   page.get_by_role('heading',name='Barcode could not be read').wait_for(timeout=30000)
   print('PASS no barcode -> explicit unknown fallback',flush=True)
-  page.locator('#barcode').fill('3017620422004');page.get_by_role('button',name='Look up product').click()
+  page.locator('#barcode-edit summary').click();page.locator('#barcode').fill('3017620422004');page.get_by_role('button',name='Look up product').click()
   page.get_by_role('heading',name='Check the barcode digits').wait_for()
   print('PASS invalid barcode checksum rejected',flush=True)
   page.get_by_role('button',name='Decode sample barcode photo').click()
@@ -81,14 +81,13 @@ try:
   page.screenshot(path='/tmp/allerlens-ocr-v04.png',full_page=True)
   mode(page,'photo')
   page.locator('#food-upload').set_input_files(str(ROOT/'dist/samples/pizza.jpg'))
-  page.locator('[data-action=recognize-food]').wait_for();page.locator('[data-action=recognize-food]').click()
+  page.locator('[data-action=recognize-food]').wait_for()
   wait_status(page,'recognize-food',timeout=270000)
   assert page.locator('.candidate').count()==3,page.locator('#aiStatus').inner_text()
   first=page.locator('.candidate').first
   assert 'pizza' in first.inner_text().lower(),first.inner_text()
   print('PASS actual Food-101 ONNX inference on pizza photograph: '+first.inner_text().replace('\n',' | '),flush=True)
   first.click();assert page.locator('#dish').input_value().lower()=='pizza'
-  page.get_by_role('button',name='Investigate dish').click()
   page.get_by_text('Possible allergen exposure',exact=True).wait_for()
   assert 'warning' in page.locator('.coverage-chip').filter(has_text='Milk').get_attribute('class'),page.locator('.coverage').inner_text()
   assert 'warning' in page.locator('.coverage-chip').filter(has_text='Wheat').get_attribute('class'),page.locator('.coverage').inner_text()

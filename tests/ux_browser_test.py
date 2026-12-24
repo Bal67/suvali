@@ -50,7 +50,7 @@ try:
             page.locator('[data-allergen="Milk"]').click()
             assert page.locator('[data-allergen="Milk"]').get_attribute('aria-pressed')=='true'
             assert page.locator('#profileHeader').text_content()=='1 allergen'
-            page.get_by_role('button',name='Done · back to scan').click()
+            page.get_by_role('button',name='Done · back to home').click()
             page.locator('[data-mode=label]').click()
             if page.locator("#label-edit").count(): page.locator("#label-edit summary").click()
             page.locator('#ingredients').fill('Milk powder. May contain peanuts.')
@@ -66,8 +66,12 @@ try:
             assert page.locator('.history-row').count()==1
             page.locator('.history-row').click()
             page.get_by_text('Ingredient match found',exact=True).wait_for()
-            page.get_by_role('button',name='New scan',exact=True).click()
-            assert page.locator('#result').inner_text()==''
+            assert page.locator('#history-result').is_visible()
+            assert not page.locator('#scanner').count()
+            assert not page.get_by_role('button',name='Correct extracted text').count()
+            page.get_by_role('button',name='Close details').click()
+            assert page.locator('#history-result').inner_text()==''
+            assert page.locator('.history-row').count()==1
             assert not errors,errors
             page.close()
             print(f'PASS {width}×{height}: first-screen scan action, four scan modes, navigation, profile setup, ingredient result, recent/history, new scan, no page errors/overflow',flush=True)

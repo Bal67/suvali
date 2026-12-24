@@ -571,3 +571,30 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
 .scanner-more summary{font-weight:700;cursor:pointer}
 .scanner-more .evidence-detail{margin-top:10px}
 .scanner-inline-warning{margin:10px 0}
+
+/* Streamlined capture flows: actions first, optional controls on demand. */
+.scan-privacy{display:flex;align-items:flex-start;gap:9px;color:var(--muted);font-size:13px;line-height:1.45;margin:10px 0}
+.scan-privacy .icon{flex:0 0 auto;margin-top:1px}
+.culinary-task .label-settings{margin:10px 0 15px;padding:11px 14px;background:transparent}
+.culinary-task .label-settings .label-fallback{margin:10px 0 0}
+.culinary-task .capture-content{margin:0}
+.culinary-task .capture-card{margin-bottom:12px}
+.culinary-task #previewArea:not(:empty){margin:12px 0}
+.culinary-task #previewArea .preview{max-width:100%;max-height:260px;width:auto;object-fit:contain;margin:auto;border-radius:16px;display:block}
+.culinary-task .barcode-art{height:130px;background-size:auto 80%}
+.culinary-task .label-edit:not([open]),.culinary-task .menu-manual:not([open]){background:transparent}
+.culinary-task .meal-retry{display:flex;flex-wrap:wrap;gap:10px 18px;justify-content:space-between;margin-top:12px}
+.culinary-task .processing-card{background:var(--surface);padding:15px}
+.culinary-task .candidate .model-score{white-space:normal;text-align:right}
+.menu-profile-summary{margin:8px 0 12px;font-size:14px}
+.menu-profile-summary summary{cursor:pointer;font-weight:650;color:var(--forest)}
+.menu-profile-summary .coverage{margin:10px 0 0}
+#history-result:not(:empty){scroll-margin-top:calc(var(--header-height,88px) + 16px);margin-top:24px}
+#history-result .culinary-result{box-shadow:none}
+.scan-profile-quick{display:none;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;margin:0 0 12px;background:var(--surface);border:1px solid var(--line);border-radius:13px;font-size:13px}
+.scan-profile-quick strong{overflow-wrap:anywhere}
+@media(max-width:760px){
+ .scan-profile-quick{display:flex}
+ .culinary-task .barcode-art{height:100px}
+ .culinary-task #previewArea .preview{max-height:210px}
+}
