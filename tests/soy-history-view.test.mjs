@@ -1,0 +1,41 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync,mkdtempSync,writeFileSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join,resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+const fixture={id:123,timestamp:'2026-12-24T12:00:00Z',kind:'Barcode',title:'Chocolate Chip Soft-Baked Energy Snack Bar',source:'CLIF ZBAR · Open Food Facts',profile:[],matches:[],dishes:[],questions:[],text:'Barcode: 012345678905\nOrganic chocolate chips (cocoa butter, organic soy lecithin), organic soy butter (organic roasted soybeans, organic soybean oil, salt).\nDatabase allergen tags: soybeans',missing:false};
+test('rendered saved and new scanner results show explicit soy avoid message, rechecked metrics and source evidence',async()=>{
+ const temp=mkdtempSync(join(tmpdir(),'suvali-soy-view-')),file=join(temp,'view.mjs');
+ const src=readFileSync('dist/app.js','utf8').split('document.addEventListener("click"')[0].replace(/from '\.\/(.*?)'/g,(_,name)=>'from '+JSON.stringify(pathToFileURL(join(resolve('dist'),name.split('?')[0])).href));
+ writeFileSync(file,src+'\nexport {showResult,historyView,recentView,reportText};export function setup(p,h){profile={selected:p,custom:[],rememberHistory:true};history=h;page="history";cloud.status="guest";}export function getLast(){return last;}');
+ const fields={'#history-result':{innerHTML:'',scrollIntoView(){}},'#result':{innerHTML:'',scrollIntoView(){}}};
+ globalThis.document={addEventListener(){},querySelector(id){return fields[id]||null}};
+ try {
+  const mod=await import(pathToFileURL(file));
+  const original=structuredClone(fixture);
+  mod.setup([], [fixture]);mod.showResult(fixture,false,true);
+  assert.match(fields['#history-result'].innerHTML,/Listed allergens in this source: Soy/);
+  assert.match(fields['#history-result'].innerHTML,/Select an allergy profile/);
+  assert.doesNotMatch(fields['#history-result'].innerHTML,/Do not eat — Soy listed/);
+  mod.setup(['Soy'],[fixture]);mod.showResult(fixture,false,true);
+  const html=fields['#history-result'].innerHTML;
+  assert.match(html,/class="status danger"[^>]*><div class="allergen-action">/);
+  assert.match(html,/Do not eat — Soy listed/);
+  assert.match(html,/Profile checked: Soy/);
+  assert.match(html,/Rechecked with your current profile/);
+  assert.match(html,/At the original scan: No allergens selected/);
+  assert.match(html,/ingredient-token has-match/);
+  assert.match(mod.historyView(),/Avoid · Soy/);
+  assert.match(mod.historyView(),/<strong>1<\/strong><span>Ingredient matches/);
+  assert.match(mod.recentView(),/aria-label="Ingredient match"/);
+  assert.match(mod.reportText(mod.getLast()),/Original scan profile: No allergens selected/);
+  assert.deepEqual(fixture,original);
+  mod.showResult(fixture,false,false);assert.match(fields['#result'].innerHTML,/Do not eat — Soy listed/);
+  mod.showResult({...fixture,text:'Barcode: 123\nSugar.\nDatabase trace tags: soybeans'},false,false);
+  assert.match(fields['#result'].innerHTML,/Check before eating — Soy/);
+  assert.doesNotMatch(fields['#result'].innerHTML,/Do not eat — Soy listed/);
+  mod.setup(['Milk'],[fixture]);mod.showResult(fixture,false,true);
+  assert.doesNotMatch(fields['#history-result'].innerHTML,/Do not eat — Soy listed/);
+ }finally{delete globalThis.document;rmSync(temp,{recursive:true,force:true})}
+});

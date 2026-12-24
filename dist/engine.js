@@ -8,7 +8,7 @@ export const ALLERGENS = {
  "Crustacean shellfish": ["crustacean","crustaceans","shellfish","shrimp","shrimps","prawn","prawns","crab","lobster","crayfish","crawfish","camarao","caranguejo","lagosta","camaron","camarones","cangrejo","langosta","crevette","crabe","homard"],
  "Fish": ["fish","anchovy","anchovies","salmon","tuna","cod","tilapia","sardine","sardines","fish sauce","peixe","atum","salmao","pescado","atun","poisson","saumon"],
  "Wheat": ["wheat","wheat flour","semolina","durum","spelt","farina","trigo","farinha de trigo","harina de trigo","ble","farine de ble"],
- "Soy": ["soy","soya","soybean","soybeans","tofu","tempeh","miso","edamame","soy sauce","soja","soya","soja sauce"],
+ "Soy": ["soy","soya","soybean","soybeans","soyabean","soyabeans","tofu","tempeh","miso","edamame","soy sauce","soja","soya","soja sauce"],
  "Sesame": ["sesame","tahini","benne","gingelly","sesame seed","gergelim","sesamo","ajonjoli","sesame"],
  "Mollusks": ["mollusk","mollusks","mollusc","molluscs","clam","clams","oyster","oysters","mussel","mussels","scallop","scallops","squid","octopus","calamari"],
  "Mustard": ["mustard","mustard seed","mostarda","mostaza","moutarde"],
@@ -53,8 +53,8 @@ const norm = str => String(str||"").normalize("NFD").replace(/[\u0300-\u036f]/g,
 const escReg = str => str.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
 function includesTerm(text, term) {const t=norm(term);return t && new RegExp("(^| )"+escReg(t)+"( |$)").test(norm(text));}
 // A term match is evidence in a source, not a claim about allergen protein or safety.
-const advisory = /\b(?:may contain|may include|possibly contains?|manufactured (?:in|on)|processed (?:in|on)|made (?:in|on)|produced (?:in|on)|shared equipment|shared facility|shared production line|packed (?:in|on)|pode conter|puede contener|peut contenir|kann spuren von|può contenere)\b/i;
-const marker = /\b(?:may contain|may include|possibly contains?|manufactured (?:in|on)|processed (?:in|on)|made (?:in|on)|produced (?:in|on)|shared equipment|shared facility|shared production line|packed (?:in|on)|pode conter|puede contener|peut contenir|kann spuren von|può contenere|contains(?=\s*:)|ingredients(?=\s*:)|contém(?=\s*:)|contiene(?=\s*:)|contient(?=\s*:))\b/gi;
+const advisory = /\b(?:may (?:also )?contain|may (?:also )?include|possibly contains?|manufactured (?:in|on)|processed (?:in|on)|made (?:in|on)|produced (?:in|on)|shared equipment|shared facility|shared production line|packed (?:in|on)|pode conter|puede contener|peut contenir|kann spuren von|può contenere)\b/i;
+const marker = /\b(?:may (?:also )?contain|may (?:also )?include|possibly contains?|manufactured (?:in|on)|processed (?:in|on)|made (?:in|on)|produced (?:in|on)|shared equipment|shared facility|shared production line|packed (?:in|on)|pode conter|puede contener|peut contenir|kann spuren von|può contenere|contains(?=\s*:)|ingredients(?=\s*:)|contém(?=\s*:)|contiene(?=\s*:)|contient(?=\s*:))\b/gi;
 function segments(raw) {
   // Split at explicit headings/advisories even on a single line, keep advisory commas together.
   const text=String(raw||"").replace(/([.!?\n]+)\s*/g,"$1\n").replace(marker,(m,offset,whole)=>offset>0&&!/^(?:may|possibly|pode|puede|peut)\s*$/i.test(whole.slice(Math.max(0,offset-12),offset).trim())?"\n"+m:m);

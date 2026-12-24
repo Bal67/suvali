@@ -662,3 +662,11 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
 .ingredient-source{margin-top:13px}
 .ingredient-source .text-link{margin-top:8px}
 @media(max-width:620px){.ingredient-register{padding:12px}.ingredient-token{font-size:13px;padding:8px 10px}.ingredient-tokens{gap:6px}}
+
+/* An actionable allergy warning appears before the ingredient evidence. */
+.allergen-action{display:grid;gap:5px;min-width:0;overflow-wrap:anywhere}
+.allergen-action .allergen-kicker{font-size:12px;font-weight:800;letter-spacing:.035em;text-transform:uppercase}
+.allergen-action strong{font-size:clamp(19px,2.25vw,28px);line-height:1.2}
+.allergen-action>span:not(.allergen-kicker),.allergen-evidence{font-size:14px;font-weight:500;line-height:1.5}
+.allergen-evidence{margin-top:4px}
+.history-recheck{margin:8px 0 12px;overflow-wrap:anywhere}
