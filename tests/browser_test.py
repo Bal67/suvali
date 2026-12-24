@@ -25,6 +25,7 @@ try:
   page.get_by_role("button",name=re.compile("^Peanut")).click()
   page.get_by_role("button",name="Done · back to scan").click()
   page.locator('[data-mode=label]').first.click()
+  if page.locator("#label-edit").count(): page.locator("#label-edit summary").click()
   page.locator("#ingredients").fill("Sugar. May contain peanuts.")
   page.get_by_role("button",name="Check ingredient text").click()
   page.get_by_text("Possible allergen exposure",exact=True).wait_for()

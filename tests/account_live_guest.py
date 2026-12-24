@@ -35,6 +35,7 @@ with sync_playwright() as p:
   page.get_by_role('button',name='Continue as guest').click()
   page.locator('.home-grid').wait_for()
   page.locator('[data-mode=label]').click()
+  if page.locator("#label-edit").count(): page.locator("#label-edit summary").click()
   page.locator('#ingredients').fill('Milk powder, wheat flour')
   page.get_by_role('button',name='Check ingredient text').click()
   page.get_by_text('Select an allergy profile to personalize results',exact=True).wait_for()

@@ -43,17 +43,18 @@ function loadTesseract(){
  });
  return ocrLib;
 }
-export async function extractText(imageUrl,lang="eng",onProgress=()=>{}){
+export async function extractText(imageUrl,lang="eng",onProgress=()=>{},{timeoutMs=Infinity}={}){
  if(!["eng","por","spa","fra","deu","ita"].includes(lang))throw Error("Unsupported OCR language");
- const t=await loadTesseract();let worker, canceled=false;
+ const started=Date.now(),remaining=max=>Math.max(1,Math.min(max,timeoutMs-(Date.now()-started)));
+ const t=await deadline(loadTesseract(),remaining(30000),"OCR runtime timeout");let worker, canceled=false;
  try{
-  const loading=t.createWorker(lang,1,{logger:x=>onProgress(x.status==="recognizing text"?"Reading text "+Math.round(x.progress*100)+"%":x.status||"Preparing OCR…")});
+  const loading=t.createWorker(lang,1,{logger:x=>{if(!canceled)onProgress(x.status==="recognizing text"?"Reading text "+Math.round(x.progress*100)+"%":x.status||"Preparing OCR…")}});
   // A worker that finishes initializing after timeout is terminated too.
   loading.then(w=>{if(canceled)w.terminate().catch(()=>{})},()=>{});
-  worker=await deadline(loading,120000,"OCR language setup timed out");
-  const image=await imageCanvas(imageUrl,2200,0);
-  const {data}=await deadline(worker.recognize(image),90000,"OCR timed out");
-  return {text:data.text,confidence:data.confidence};
+  worker=await deadline(loading,remaining(120000),"OCR language setup timed out");
+  const image=await deadline(imageCanvas(imageUrl,2200,0),remaining(15000),"Image preparation timed out");
+  const {data}=await deadline(worker.recognize(image),remaining(90000),"OCR timed out");
+  return {text:data.text,confidence:data.confidence,lines:Array.isArray(data.lines)?data.lines.map(l=>({text:l.text,confidence:l.confidence})):[]};
  } finally{canceled=true;if(worker)await worker.terminate().catch(()=>{})}
 }
 async function imageCanvas(url,maxDimension=1800,rotation=0){
@@ -106,21 +107,25 @@ async function decodeCanvas(canvas,{native=true}={}){
  try{const result=reader.decodeFromCanvas(canvas);return normalizeBarcode(result.getText(),BarcodeFormat[result.getBarcodeFormat()]);}
  catch{return null}
 }
+function centerBarcodeCrop(original){
+ const c=document.createElement("canvas"),cw=Math.max(1,Math.round(original.width*.88)),ch=Math.max(1,Math.round(original.height*.55));
+ c.width=cw;c.height=ch;const ctx=c.getContext("2d",{willReadFrequently:true});ctx.drawImage(original,(original.width-cw)/2,(original.height-ch)/2,cw,ch,0,0,cw,ch);return c;
+}
 export async function decodeBarcodeImage(url,{native=true}={}){
  const original=await imageCanvas(url,1800,0);
  let code=await decodeCanvas(original,{native});if(code)return code;
+ code=await decodeCanvas(centerBarcodeCrop(original),{native});if(code)return code;
  // Rotate the raster for vertical or upside-down codes; try a center crop for busy images.
  for(const rotation of [90,180,270,-15,15,-30,30]){
   const candidate=frameCanvas(original,original.width,original.height,1800,rotation);
   code=await decodeCanvas(candidate,{native});if(code)return code;
  }
- const c=document.createElement("canvas"),cw=Math.round(original.width*.8),ch=Math.round(original.height*.65);
- c.width=cw;c.height=ch;const ctx=c.getContext("2d",{willReadFrequently:true});ctx.drawImage(original,(original.width-cw)/2,(original.height-ch)/2,cw,ch,0,0,cw,ch);
- code=await decodeCanvas(c,{native});if(code)return code;
+
  throw Error("No valid UPC/EAN barcode found");
 }
 // Camera frames use exactly the same decoder as the photo workflow.
 export async function decodeBarcodeFrame(video){
  if(!video.videoWidth||!video.videoHeight||video.readyState<2)return null;
- return decodeCanvas(frameCanvas(video,video.videoWidth,video.videoHeight,1280,0));
+ const frame=frameCanvas(video,video.videoWidth,video.videoHeight,1600,0);
+ return (await decodeCanvas(frame))||(await decodeCanvas(centerBarcodeCrop(frame)));
 }

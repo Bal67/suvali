@@ -77,6 +77,7 @@ try:
   page.get_by_text('Saved to your account.',exact=True).wait_for()
   nav.locator('[data-page=scan]').click()
   page.locator('[data-mode=label]').click()
+  if page.locator("#label-edit").count(): page.locator("#label-edit summary").click()
   page.locator('#ingredients').fill('Milk powder')
   page.get_by_role('button',name='Check ingredient text').click()
   page.get_by_text('Ingredient match found',exact=True).wait_for()

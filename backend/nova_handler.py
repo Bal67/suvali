@@ -67,9 +67,9 @@ PROMPTS = {
              'If there is no recognizable food or evidence is too weak, return an empty list. Return JSON: '
              '{"candidates":[{"label":"dish name","visualClues":["appearance clue"],"typicalIngredients":["ingredient"]}]}. '
              'Do not assign probabilities, claim actual ingredients or infer hidden allergens. User context if supplied is only a hypothesis to consider alongside the image.'),
-    "label": ('Transcribe ONLY text visible on the food ingredient label, preserving ingredients, contains, '
-              'may contain and facility warnings. Do not fill gaps. Mark unreadable portions [illegible]. '
-              'Return JSON {"text":"verbatim transcription"}. If no label, return empty text.'),
+    "label": ('Transcribe ONLY the visible section headed Ingredients (or its original-language equivalent) and separate allergen declarations (Contains, May Contain, allergy advice, shared equipment or facility warnings). '
+              'Keep every legible ingredient and advisory in the original language, retaining headings, commas and line breaks. Exclude brand names, slogans, marketing, nutrition facts, dates, cooking and storage directions. '
+              'Do not translate, guess, complete or infer ingredients. Mark cropped or unreadable parts [illegible]. Return JSON {"text":"verbatim transcription"}. If no relevant text is visible, return empty text.'),
     "menu": ('Transcribe ONLY visible menu names, descriptions and allergen advisories, preserving line breaks. '
              'Do not translate, invent ingredients or complete unreadable text. Mark unclear words [illegible]. '
              'Return JSON {"text":"verbatim transcription"}. If no menu, return empty text.')

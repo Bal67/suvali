@@ -1,0 +1,41 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync,mkdtempSync,writeFileSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join,resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+test('scanner flow renders automatic label analysis, focused evidence, optional editing, and barcode fallback',async()=>{
+ const source=readFileSync(new URL('../dist/app.js',import.meta.url),'utf8');
+ const temp=mkdtempSync(join(tmpdir(),'suvali-scanner-view-'));
+ const file=join(temp,'view.mjs');
+ const script=source.slice(0,source.indexOf('document.addEventListener("click"')).replace(/from '\.\/(.*?)'/g,(_,name)=>'from '+JSON.stringify(pathToFileURL(join(resolve('dist'),name.split('?')[0])).href));
+ writeFileSync(file,script+'\nexport {runLabelScan,scanForm,barcode,analyzeLabel};export function setMode(m){mode=m;page="scan";home=false;photoURL="blob:synthetic";profile={selected:["Milk","Peanut"],custom:[],rememberHistory:false};history=[];last=null;}export function clear(){aiRequest++;scanRequest++;}');
+ const fields={};
+ for(const id of ['aiStatus','ingredients','result','barcode','ocr-language','label-cloud-fallback','label-edit'])fields['#'+id]={value:'',textContent:'',innerHTML:'',checked:true,replaceChildren(){this.innerHTML=''},scrollIntoView(){this.scrolled=true}};
+ const button={disabled:false,isConnected:true};
+ globalThis.document={addEventListener(){},querySelector(id){return id.includes('retry-label')?button:fields[id]||null}};
+ globalThis.localStorage={getItem(){return null},setItem(){throw Error('Unexpected persistence')}};
+ const originalFetch=globalThis.fetch;
+ try{
+  const mod=await import(pathToFileURL(file));mod.setMode('label');
+  assert.match(mod.scanForm(),/Enter or correct ingredients/);
+  assert.doesNotMatch(mod.scanForm(),/ocr-confirm|Read with Amazon Nova|Read on this device instead/);
+  await mod.runLabelScan({local:async()=>({text:'Test brand\nIngredients: milk, sugar.\nMay contain peanuts.\nUse by date',confidence:99}),enabled:()=>true,fallback:async()=>{throw Error('Unexpected paid request')}});
+  assert.equal(fields['#ingredients'].value,'Ingredients: milk, sugar.\nMay contain peanuts.');
+  assert.match(fields['#result'].innerHTML,/Ingredient match found/);
+  assert.match(fields['#result'].innerHTML,/Ingredients & allergen statements/);
+  assert.match(fields['#result'].innerHTML,/Correct extracted text/);
+  assert.doesNotMatch(fields['#result'].innerHTML,/Test brand|Use by date/);
+  assert.equal(fields['#result'].scrolled,true);
+  assert.equal(button.disabled,false);
+  await mod.runLabelScan({local:async()=>({text:'brand',confidence:20}),enabled:()=>true,fallback:async()=>({text:''})});
+  assert.match(fields['#result'].innerHTML,/Ingredients not readable/);assert.match(fields['#result'].innerHTML,/Insufficient evidence/);
+  mod.analyzeLabel('Milk powder. May contain peanuts.');assert.match(fields['#result'].innerHTML,/Ingredient match found/);assert.match(fields['#result'].innerHTML,/Milk powder/);
+  mod.setMode('barcode');
+  assert.match(mod.scanForm(),/Upload barcode photo/);
+  globalThis.fetch=async()=>({status:404,ok:false,json:async()=>({})});
+  await mod.barcode('3017620422003');assert.match(fields['#result'].innerHTML,/Product not found/);assert.match(fields['#result'].innerHTML,/Scan ingredient label/);
+  globalThis.fetch=async()=>({status:200,ok:true,json:async()=>({status:1,product:{code:'3017620422003',product_name:'Test product',brands:'Test brand',ingredients_text:'milk, cocoa',traces_tags:['en:peanuts']}})});
+  await mod.barcode('3017620422003');assert.match(fields['#result'].innerHTML,/Ingredient match found/);assert.match(fields['#result'].innerHTML,/Test brand/);assert.match(fields['#result'].innerHTML,/Scan the actual ingredient label/);
+ }finally{globalThis.fetch=originalFetch;delete globalThis.document;delete globalThis.localStorage;rmSync(temp,{recursive:true,force:true})}
+});

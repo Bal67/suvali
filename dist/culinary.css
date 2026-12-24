@@ -552,3 +552,22 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
 @media(max-width:620px){.menu-item .result-head{flex-direction:column}.menu-item .result-head .chip{max-width:100%;align-self:flex-start}.menu-description{font-size:13px}}
 .dining-filters[hidden]{display:none!important}
 .dining-citations details a{display:block;margin:6px 0}
+
+/* Device-first label reading: familiar Suvali colors, minimal controls. */
+.label-settings,.label-edit{border:1px solid #ddcfc3;border-radius:16px;padding:14px 16px;margin:14px 0;background:#fffdf9}
+.label-settings summary,.label-edit summary{cursor:pointer;font-weight:700;color:#492c23}
+.label-settings .field,.label-edit form{margin-top:12px}
+.label-fallback{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border:1px solid #e4cbbf;background:#fbede5;border-radius:14px;margin:12px 0 16px;font-size:.9rem}
+.label-fallback input{flex:0 0 auto;width:19px;height:19px;accent-color:#9e4030;margin-top:2px}
+.label-fallback strong,.label-fallback small{display:block}
+.label-fallback small{margin-top:4px;color:#6d5145;line-height:1.45}
+.label-processing{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin:12px 0;padding:14px 16px;background:#f7eee6;border-radius:14px;font-size:.9rem}
+.label-processing.hidden{display:none}
+.label-processing button{flex-shrink:0}
+.scanner-result-actions{margin:14px 0;display:grid;gap:7px}
+.scanner-result-actions button{justify-self:start}
+@media(max-width:600px){.label-processing{flex-wrap:wrap}.scanner-result-actions button{width:100%}}
+.scanner-more{margin:14px 0;border:1px solid #ddcfc3;border-radius:14px;padding:12px 14px}
+.scanner-more summary{font-weight:700;cursor:pointer}
+.scanner-more .evidence-detail{margin-top:10px}
+.scanner-inline-warning{margin:10px 0}

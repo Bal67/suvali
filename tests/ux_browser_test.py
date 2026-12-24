@@ -52,6 +52,7 @@ try:
             assert page.locator('#profileHeader').text_content()=='1 allergen'
             page.get_by_role('button',name='Done · back to scan').click()
             page.locator('[data-mode=label]').click()
+            if page.locator("#label-edit").count(): page.locator("#label-edit summary").click()
             page.locator('#ingredients').fill('Milk powder. May contain peanuts.')
             page.get_by_role('button',name='Check ingredient text').click()
             page.get_by_text('Ingredient match found',exact=True).wait_for()

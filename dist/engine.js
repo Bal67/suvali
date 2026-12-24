@@ -53,11 +53,11 @@ const norm = str => String(str||"").normalize("NFD").replace(/[\u0300-\u036f]/g,
 const escReg = str => str.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
 function includesTerm(text, term) {const t=norm(term);return t && new RegExp("(^| )"+escReg(t)+"( |$)").test(norm(text));}
 // A term match is evidence in a source, not a claim about allergen protein or safety.
-const advisory = /\b(?:may contain|may include|possibly contains?|manufactured (?:in|on)|processed (?:in|on)|made (?:in|on)|produced (?:in|on)|shared equipment|shared facility|pode conter|puede contener|peut contenir)\b/i;
-const marker = /\b(?:may contain|may include|possibly contains?|manufactured (?:in|on)|processed (?:in|on)|made (?:in|on)|produced (?:in|on)|shared equipment|shared facility|pode conter|puede contener|peut contenir|contains(?=\s*:)|ingredients(?=\s*:)|contém(?=\s*:)|contiene(?=\s*:)|contient(?=\s*:))\b/gi;
+const advisory = /\b(?:may contain|may include|possibly contains?|manufactured (?:in|on)|processed (?:in|on)|made (?:in|on)|produced (?:in|on)|shared equipment|shared facility|shared production line|packed (?:in|on)|pode conter|puede contener|peut contenir|kann spuren von|può contenere)\b/i;
+const marker = /\b(?:may contain|may include|possibly contains?|manufactured (?:in|on)|processed (?:in|on)|made (?:in|on)|produced (?:in|on)|shared equipment|shared facility|shared production line|packed (?:in|on)|pode conter|puede contener|peut contenir|kann spuren von|può contenere|contains(?=\s*:)|ingredients(?=\s*:)|contém(?=\s*:)|contiene(?=\s*:)|contient(?=\s*:))\b/gi;
 function segments(raw) {
   // Split at explicit headings/advisories even on a single line, keep advisory commas together.
-  const text=String(raw||"").replace(/([.!?;\n]+)\s*/g,"$1\n").replace(marker,(m,offset,whole)=>offset>0&&!/^(?:may|possibly|pode|puede|peut)\s*$/i.test(whole.slice(Math.max(0,offset-12),offset).trim())?"\n"+m:m);
+  const text=String(raw||"").replace(/([.!?\n]+)\s*/g,"$1\n").replace(marker,(m,offset,whole)=>offset>0&&!/^(?:may|possibly|pode|puede|peut)\s*$/i.test(whole.slice(Math.max(0,offset-12),offset).trim())?"\n"+m:m);
   return text.split(/\n+/).map(t=>t.trim()).filter(Boolean);
 }
 function classifyTerm(clause,term,allergen) {
