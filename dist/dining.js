@@ -5,7 +5,7 @@ import {investigateMenu,readLabel} from './engine.js';
 export const MAX_MENU_LINES=40;
 export const MAX_MENU_CHARS=12000;
 export const MENU_STATES={
- listed:{label:'Listed allergen term',note:'A selected allergen is explicitly mentioned in the supplied menu description; verify with staff.'},
+ listed:{label:'Allergen listed',note:'A selected allergen is explicitly mentioned in the supplied menu description; verify with staff.'},
  possible:{label:'Potential conflict',note:'A term is ambiguous, advisory, or suggested by a typical recipe. Ask about the actual ingredients.'},
  unconfirmed:{label:'No listed match',note:'No selected term was detected in the supplied text. Ingredients and cross-contact remain unknown.'},
  noProfile:{label:'Profile needed',note:'Choose allergies to personalize menu checks. Ingredients remain unverified.'}
@@ -35,9 +35,10 @@ export function assessMenu(raw,allergies=[]){
  const items=investigateMenu(input,checked,[]).map(row=>{
   const direct=readLabel(row.item,checked,[]).filter(m=>m.type==='match');
   const state=!checked.length?'noProfile':direct.length?'listed':row.matches.length?'possible':'unconfirmed';
-  const names=[...new Set(row.matches.map(m=>m.allergen))];
+  const matches=[...direct.map(m=>({...m,detail:'Term listed in menu text; actual recipe unverified.',evidence:(m.evidence||[]).map(e=>({...e,source:'Menu description'}))})),...row.matches.filter(m=>!direct.some(d=>d.allergen===m.allergen))];
+  const names=[...new Set(matches.map(m=>m.allergen))];
   const qs=[...row.questions,...(names.length?['Can the chef confirm whether this dish or any sauce contains '+names.join(', ')+'?']:[]),...BASE_QUESTIONS];
-  return {...row,state,listed:direct.map(x=>x.allergen),questions:[...new Set(qs)]};
+  return {...row,matches,state,listed:direct.map(x=>x.allergen),questions:[...new Set(qs)]};
  });
  const counts={listed:0,possible:0,unconfirmed:0,noProfile:0};
  for(const item of items)counts[item.state]++;

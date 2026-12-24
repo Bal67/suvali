@@ -9,7 +9,7 @@ test('restaurant lookup requires name and location and sends no allergy data',()
 });
 test('listed terms, uncertain recipe conflicts and no listed matches never assert safety',()=>{
  const a=assessMenu('Pasta — cream and parmesan\nHummus\nRoasted carrots',['Milk','Sesame']);
- assert.equal(a.items[0].state,'listed');
+ assert.equal(a.items[0].state,'listed');assert.ok(a.items[0].matches.some(m=>m.type==='match'&&m.allergen==='Milk'));
  assert.equal(a.items[1].state,'possible');
  assert.equal(a.items[2].state,'unconfirmed');
  assert.deepEqual(a.counts,{listed:1,possible:1,unconfirmed:1,noProfile:0});

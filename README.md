@@ -9,7 +9,7 @@
 - Scan or enter barcodes to retrieve available product ingredients and allergen declarations from Open Food Facts.
 - Photograph ingredient labels and review the extracted text before checking it.
 - Use Amazon Nova 2 Lite to suggest possible dish identities and typical ingredients from food photos; an optional on-device Food-101 classifier is a fallback.
-- Photograph, paste or look up restaurant menus. Nova grounding returns public menu sources; equivalent requests can reuse a source-linked, six-hour DynamoDB cache.
+- Photograph, paste or look up restaurant menus. Nova grounding returns public menu sources; one restaurant lookup immediately displays all retrieved dishes, per-dish allergen evidence indicators and questions to ask the kitchen. No review checkbox or second analysis request is required. The menu is unverified, not a safety rating. Manual source or description edits are optional. Equivalent requests can reuse a source-linked, six-hour DynamoDB cache.
 - Compare evidence against personal or family allergy profiles, generate an allergy card, and optionally save scan history. A guest can investigate without signing up.
 
 **Important:** Suvali does not determine whether food is safe to eat. Photos and recipe models cannot confirm actual ingredients or cross-contact. Always verify the current label and preparation with the manufacturer or food preparer. The prototype has not been clinically validated.

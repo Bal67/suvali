@@ -31,7 +31,7 @@ with tempfile.TemporaryDirectory() as tmp:
                 if width>1000:search.press('ArrowDown');search.press('Enter')
                 else:page.get_by_role('option').first.click()
                 assert loc.input_value()=='2640 E League City Pkwy, League City, TX';assert not page.get_by_role('listbox').is_visible()
-                page.get_by_role('button',name='Find menu online').click();page.get_by_text('1 retrieved dishes',exact=False).wait_for();assert seen[-1]=={'kind':'restaurant','restaurantName':'Little V','location':'2640 E League City Pkwy, League City, TX'}
+                page.get_by_role('button',name='Find menu online').click();page.get_by_text('1 dishes retrieved',exact=False).wait_for();page.get_by_role('heading',name='Mock dish',exact=True).wait_for();assert page.locator('#result .menu-item').count()==1;assert page.locator('#result .menu-item').get_attribute('data-menu-state')=='noProfile';assert not page.locator('.menu-manual').get_attribute('open');assert page.locator('#dining-confirm').count()==0;assert seen[-1]=={'kind':'restaurant','restaurantName':'Little V','location':'2640 E League City Pkwy, League City, TX'}
                 search.fill('Unavailable');page.get_by_text('Suggestion limit reached',exact=False).wait_for();loc.fill('Custom city');assert loc.input_value()=='Custom city'
                 search.fill('Little V');page.locator('#restaurant-near').click();page.get_by_role('option').first.wait_for();assert seen[-1]['bias']==[-95.4,29.8]
                 page.get_by_role('option').nth(1).click();assert loc.input_value()=='Another location, TX';assert not errors,errors

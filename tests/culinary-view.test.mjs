@@ -9,7 +9,7 @@ test('culinary home, scan selection and task views keep scan controls and eviden
  const base=resolve('dist');
  const temp=mkdtempSync(join(tmpdir(),'suvali-tests-'));
  const file=join(temp,'view.mjs');
- const script=source.slice(0,source.indexOf('document.addEventListener("click"')).replace(/from '\.\/(.*?)'/g,(_,name)=>'from '+JSON.stringify(pathToFileURL(join(base,name)).href));
+ const script=source.slice(0,source.indexOf('document.addEventListener("click"')).replace(/from '\.\/(.*?)'/g,(_,name)=>'from '+JSON.stringify(pathToFileURL(join(base,name.split("?")[0])).href));
  writeFileSync(file,script+'\ncloud.available=true;cloud.status="guest";export {homeView,chooseView,scanView,profileView,historyView,passportView,welcomeView};export function switchMode(m){home=false;mode=m;} export function restaurantMode(){home=false;mode="menu";menuSource="restaurant";}');
  try{
  globalThis.document={addEventListener(){}};const mod=await import(pathToFileURL(file));
@@ -24,7 +24,7 @@ test('culinary home, scan selection and task views keep scan controls and eviden
   if(mode==='photo'){assert.match(html,/id="food-upload"/);assert.match(html,/possible dishes/);}
   if(mode==='label'||mode==='menu')assert.match(html,/id="ingredients"/);
  }
- mod.restaurantMode();const restaurant=mod.scanView();assert.match(restaurant,/id="restaurant-search"/);assert.match(restaurant,/id="restaurant-location"/);assert.match(restaurant,/data-action="import-menu"/);assert.match(restaurant,/id="dining-confirm"/);assert.match(restaurant,/id="ingredients"/);
+ mod.restaurantMode();const restaurant=mod.scanView();assert.match(restaurant,/id="restaurant-search"/);assert.match(restaurant,/id="restaurant-location"/);assert.match(restaurant,/data-action="import-menu"/);assert.doesNotMatch(restaurant,/id="dining-confirm"/);assert.match(restaurant,/<details class="menu-manual">/);assert.match(restaurant,/Results appear automatically/);assert.match(restaurant,/id="ingredients"/);
  assert.match(mod.profileView(),/data-allergen="Milk"/);
  assert.match(mod.historyView(),/Your food diary/);
  assert.match(mod.passportView(),/id="language"/);
@@ -34,7 +34,7 @@ test('culinary home, scan selection and task views keep scan controls and eviden
 test('offline shell contains all new theme assets and versioned cache',()=>{
  const sw=readFileSync(new URL('../dist/sw.js',import.meta.url),'utf8');
  const html=readFileSync(new URL('../dist/index.html',import.meta.url),'utf8');
- assert.match(sw,/suvali-v175-place-suggestions/);assert.match(sw,/culinary\.css/);assert.match(html,/culinary\.css/);
+ assert.match(sw,/suvali-v176-auto-menu/);assert.match(sw,/culinary\.css/);assert.match(html,/culinary\.css/);
  const assets=sw.match(/const ASSETS=(\[.*?\]);/)[1];
  for(const p of JSON.parse(assets))if(p!=='./')assert.ok(readFileSync(new URL('../dist/'+p,import.meta.url)).length,p);
 });

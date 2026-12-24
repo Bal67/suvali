@@ -533,3 +533,22 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
 .restaurant-search-input>.icon-search{width:21px;height:21px;background:none;color:var(--forest);mask:none;-webkit-mask:none;display:block}
 .restaurant-search-input>.icon-search::before{content:"";position:absolute;left:2px;top:2px;width:11px;height:11px;border:2px solid currentColor;border-radius:50%}
 .restaurant-search-input>.icon-search::after{content:"";position:absolute;left:14px;top:14px;width:7px;height:2px;border-radius:3px;background:currentColor;transform:rotate(45deg);transform-origin:left center}
+
+/* One-step restaurant menu results */
+.menu-manual{border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:0 0 14px;background:var(--surface)}
+.menu-manual>summary,.menu-raw>summary{font-weight:650;cursor:pointer;color:var(--forest);line-height:1.45}
+.menu-manual[open]>summary{margin-bottom:14px}
+.menu-description{font-size:14px;color:var(--muted);margin:6px 0;line-height:1.45}
+.menu-item .result-head>div{min-width:0;flex:1}
+.menu-item .result-head .chip{flex-shrink:0;white-space:normal;max-width:48%;text-align:center}
+.menu-item .menu-indicator-note{font-size:13px;margin:10px 0;color:var(--muted)}
+.menu-ask{background:var(--bg);padding:11px 13px;border-radius:11px;margin:12px 0 8px;font-size:13px;line-height:1.45}
+.menu-ask strong{display:block;margin-bottom:3px;color:var(--forest)}
+.menu-ask p{margin:0}
+.menu-evidence-note{font-size:13px;line-height:1.5;color:var(--muted);margin-bottom:14px}
+.dining-overview.no-profile{grid-template-columns:1fr}
+.menu-raw{margin:18px 0}
+.result-summary[hidden]{display:none!important}
+@media(max-width:620px){.menu-item .result-head{flex-direction:column}.menu-item .result-head .chip{max-width:100%;align-self:flex-start}.menu-description{font-size:13px}}
+.dining-filters[hidden]{display:none!important}
+.dining-citations details a{display:block;margin:6px 0}

@@ -1,0 +1,53 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync,mkdtempSync,writeFileSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join,resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+
+test('restaurant fetch immediately renders personalized dishes, citations, questions and history; stale/failed requests never show previous results',async()=>{
+ const source=readFileSync(new URL('../dist/app.js',import.meta.url),'utf8');
+ const temp=mkdtempSync(join(tmpdir(),'suvali-auto-menu-'));
+ const file=join(temp,'view.mjs');
+ const script=source.slice(0,source.indexOf('document.addEventListener("click"')).replace(/from '\.\/(.*?)'/g,(_,name)=>'from '+JSON.stringify(pathToFileURL(join(resolve('dist'),name.split('?')[0])).href));
+ writeFileSync(file,script+'\nexport {findRestaurantMenu,clearMenuProvenance};export function setProfile(selected,rememberHistory=true){mode="menu";menuSource="restaurant";profile={selected,custom:[],rememberHistory};history=[];last=null;}export function state(){return {history,last}};export function invalidate(){scanRequest++;clearMenuProvenance();}');
+ const fields={};
+ for(const id of ['restaurant-search-status','restaurant-name','restaurant-location','ingredients','dining-source-url','dining-import-status','result','restaurant-selected']) fields['#'+id]={value:'',textContent:'',innerHTML:'',hidden:true,replaceChildren(){this.innerHTML=''},scrollIntoView(){this.scrolled=true}};
+ fields['#restaurant-name'].value='Little V';fields['#restaurant-location'].value='League City';fields['#restaurant-selected'].hidden=false;
+ const button={disabled:false,isConnected:true};
+ const form={querySelector(){return button}};
+ const saved={};
+ globalThis.document={addEventListener(){},querySelector(id){return fields[id]||null}};
+ globalThis.localStorage={getItem(){return null},setItem(k,v){saved[k]=JSON.parse(v)}};
+ try {
+ const mod=await import(pathToFileURL(file));
+ const menu={provider:'Amazon Nova 2 Lite',kind:'restaurant',found:true,restaurant:'Little V',location:'League City, TX',scope:'location',items:[{name:'Pasta',description:'Cream and parmesan'},{name:'Hummus',description:''},{name:'Carrots',description:'Roasted'}],sources:['https://example.com/menu']};
+ let calls=0;
+ mod.setProfile(['Milk','Sesame']);
+ await mod.findRestaurantMenu(form,{lookup:async args=>{calls++;assert.deepEqual(args,{name:'Little V',location:'League City',client:null});return menu}});
+ assert.equal(calls,1);assert.equal(button.disabled,false);
+ const html=fields['#result'].innerHTML;
+ assert.match(html,/Menu · 3 dishes/);
+ assert.match(html,/data-menu-state="listed"[\s\S]*?<h3>Pasta<\/h3>/);
+ assert.match(html,/data-menu-state="possible"[\s\S]*?<h3>Hummus<\/h3>/);
+ assert.match(html,/data-menu-state="unconfirmed"[\s\S]*?<h3>Carrots<\/h3>/);
+ assert.match(html,/Ask the kitchen/);assert.match(html,/href="https:\/\/example.com\/menu"/);
+ assert.match(html,/Recipes unverified/);assert.doesNotMatch(html,/User-reviewed|Menu reviewed/);
+ assert.equal(fields['#result'].scrolled,true);
+ assert.equal(mod.state().history.length,1);assert.equal(saved['allerlens-history'].length,1);
+ assert.equal(mod.state().last.title,'Little V');
+ assert.ok(mod.state().last.matches.some(m=>m.type==='match'&&m.allergen==='Milk'));
+ mod.invalidate();assert.equal(fields['#result'].innerHTML,'');assert.equal(mod.state().last,null);
+ mod.setProfile([],false);
+ await mod.findRestaurantMenu(form,{lookup:async()=>menu});
+ assert.match(fields['#result'].innerHTML,/data-menu-state="noProfile"/);
+ assert.match(fields['#result'].innerHTML,/Dishes awaiting your allergy profile/);
+ assert.equal(mod.state().history.length,0);
+ await mod.findRestaurantMenu(form,{lookup:async()=>({found:false})});
+ assert.equal(fields['#result'].innerHTML,'');assert.match(fields['#restaurant-search-status'].textContent,/No cited menu/);
+ let resolveLookup;
+ const pending=mod.findRestaurantMenu(form,{lookup:()=>new Promise(r=>{resolveLookup=r})});
+ mod.invalidate();resolveLookup(menu);await pending;
+ assert.equal(fields['#result'].innerHTML,'');assert.equal(button.disabled,false);
+ }finally{delete globalThis.document;delete globalThis.localStorage;rmSync(temp,{recursive:true,force:true})}
+});
