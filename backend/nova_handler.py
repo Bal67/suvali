@@ -70,9 +70,10 @@ PROMPTS = {
     "label": ('Transcribe ONLY the visible section headed Ingredients (or its original-language equivalent) and separate allergen declarations (Contains, May Contain, allergy advice, shared equipment or facility warnings). '
               'Keep every legible ingredient and advisory in the original language, retaining headings, commas and line breaks. Exclude brand names, slogans, marketing, nutrition facts, dates, cooking and storage directions. '
               'Do not translate, guess, complete or infer ingredients. Mark cropped or unreadable parts [illegible]. Return JSON {"text":"verbatim transcription"}. If no relevant text is visible, return empty text.'),
-    "menu": ('Transcribe ONLY visible menu names, descriptions and allergen advisories, preserving line breaks. '
-             'Do not translate, invent ingredients or complete unreadable text. Mark unclear words [illegible]. '
-             'Return JSON {"text":"verbatim transcription"}. If no menu, return empty text.')
+    "menu": ('Transcribe ONLY visible dish names, their own descriptions and food allergy advisories. Read columns separately. '
+             'Return one line per dish in the format Name — description (use Name — when no description is visible). Do not attach an ambiguous description to a dish. Keep general allergy and shared kitchen notes on separate lines prefixed Menu advisory:. Keep legible text you cannot associate with a dish on lines prefixed Unassigned text:. '
+             'Exclude prices, category headings, restaurant branding, promotions, addresses and phone numbers. Preserve the original language and all visible ingredient and advisory words. Do not translate, invent ingredients or complete unreadable text. Mark unclear words [illegible]. '
+             'Return JSON {"text":"structured verbatim transcription"}. If no menu is visible, return empty text.')
 }
 cfg = Config(connect_timeout=3, read_timeout=21, retries={"total_max_attempts":1})
 def get_clients(lookup=False):

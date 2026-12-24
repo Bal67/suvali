@@ -9,11 +9,11 @@ test('scanner flow renders automatic label analysis, focused evidence, optional 
  const temp=mkdtempSync(join(tmpdir(),'suvali-scanner-view-'));
  const file=join(temp,'view.mjs');
  const script=source.slice(0,source.indexOf('document.addEventListener("click"')).replace(/from '\.\/(.*?)'/g,(_,name)=>'from '+JSON.stringify(pathToFileURL(join(resolve('dist'),name.split('?')[0])).href));
- writeFileSync(file,script+'\nexport {runLabelScan,scanForm,barcode,analyzeLabel};export function setMode(m){mode=m;page="scan";home=false;photoURL="blob:synthetic";profile={selected:["Milk","Peanut"],custom:[],rememberHistory:false};history=[];last=null;}export function clear(){aiRequest++;scanRequest++;}');
+ writeFileSync(file,script+'\nexport {runLabelScan,runMenuScan,scanForm,barcode,analyzeLabel};export function setMode(m){mode=m;page="scan";home=false;photoURL="blob:synthetic";profile={selected:["Milk","Peanut"],custom:[],rememberHistory:false};history=[];last=null;}export function clear(){aiRequest++;scanRequest++;}');
  const fields={};
- for(const id of ['aiStatus','ingredients','result','barcode','ocr-language','label-cloud-fallback','label-edit'])fields['#'+id]={value:'',textContent:'',innerHTML:'',checked:true,replaceChildren(){this.innerHTML=''},scrollIntoView(){this.scrolled=true}};
+ for(const id of ['aiStatus','ingredients','result','barcode','ocr-language','label-cloud-fallback','label-edit','menu-cloud-fallback','menu-edit'])fields['#'+id]={value:'',textContent:'',innerHTML:'',checked:true,replaceChildren(){this.innerHTML=''},scrollIntoView(){this.scrolled=true}};
  const button={disabled:false,isConnected:true};
- globalThis.document={addEventListener(){},querySelector(id){return id.includes('retry-label')?button:fields[id]||null}};
+ globalThis.document={addEventListener(){},querySelector(id){return (id.includes('retry-label')||id.includes('retry-menu'))?button:fields[id]||null}};
  globalThis.localStorage={getItem(){return null},setItem(){throw Error('Unexpected persistence')}};
  const originalFetch=globalThis.fetch;
  try{
@@ -31,6 +31,16 @@ test('scanner flow renders automatic label analysis, focused evidence, optional 
   await mod.runLabelScan({local:async()=>({text:'brand',confidence:20}),enabled:()=>true,fallback:async()=>({text:''})});
   assert.match(fields['#result'].innerHTML,/Ingredients not readable/);assert.match(fields['#result'].innerHTML,/Insufficient evidence/);
   mod.analyzeLabel('Milk powder. May contain peanuts.');assert.match(fields['#result'].innerHTML,/Ingredient match found/);assert.match(fields['#result'].innerHTML,/Milk powder/);
+  mod.setMode('menu');
+  assert.match(mod.scanForm(),/Enter or correct menu text/);assert.match(mod.scanForm(),/id="menu-upload"/);assert.doesNotMatch(mod.scanForm(),/ocr-confirm|Explore menu|Read with Amazon Nova/);
+  await mod.runMenuScan({local:async()=>({text:'Lunch menu\nPasta — cream, cheese\nChicken — peanut sauce\nMenu advisory: shared fryer.',confidence:99}),enabled:()=>true,fallback:async()=>{throw Error('Unexpected cloud request')}});
+  assert.match(fields['#result'].innerHTML,/Menu · 2 dishes/);
+  assert.match(fields['#result'].innerHTML,/data-menu-state="listed"/);
+  assert.match(fields['#result'].innerHTML,/Menu-wide allergy notes/);
+  assert.match(fields['#result'].innerHTML,/Correct menu text/);
+  assert.equal(fields['#result'].scrolled,true);assert.equal(button.disabled,false);
+  await mod.runMenuScan({local:async()=>({text:'blurry',confidence:20}),enabled:()=>true,fallback:async()=>({text:''})});
+  assert.match(fields['#result'].innerHTML,/Menu items not readable/);
   mod.setMode('barcode');
   assert.match(mod.scanForm(),/Upload barcode photo/);
   globalThis.fetch=async()=>({status:404,ok:false,json:async()=>({})});

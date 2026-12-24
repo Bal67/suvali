@@ -32,17 +32,22 @@ export function publicMenuURL(input){
 export function assessMenu(raw,allergies=[]){
  const input=String(raw||'').trim().slice(0,MAX_MENU_CHARS);
  const checked=[...new Set(allergies.filter(x=>typeof x==='string'&&x.trim()))];
- const items=investigateMenu(input,checked,[]).map(row=>{
+ const lines=input.split(/\n+/).filter(x=>x.trim());
+ const general=lines.filter(x=>/^Menu advisory:\s*/i.test(x)).map(x=>x.replace(/^Menu advisory:\s*/i,''));
+ const unassigned=lines.filter(x=>/^Unassigned text:\s*/i.test(x)).map(x=>x.replace(/^Unassigned text:\s*/i,''));
+ const uncertain=readLabel([...general,...unassigned].join('\n'),checked,[]).map(m=>({...m,type:'possible',detail:'Menu-wide or unassigned text mentions this allergen; confirm with the kitchen.',evidence:(m.evidence||[]).map(e=>({...e,type:'possible',source:'Menu advisory / unassigned text'}))}));
+ const dishText=lines.filter(x=>! /^(?:Menu advisory|Unassigned text):\s*/i.test(x)).join('\n');
+ const items=investigateMenu(dishText,checked,[]).map(row=>{
   const direct=readLabel(row.item,checked,[]).filter(m=>m.type==='match');
-  const state=!checked.length?'noProfile':direct.length?'listed':row.matches.length?'possible':'unconfirmed';
-  const matches=[...direct.map(m=>({...m,detail:'Term listed in menu text; actual recipe unverified.',evidence:(m.evidence||[]).map(e=>({...e,source:'Menu description'}))})),...row.matches.filter(m=>!direct.some(d=>d.allergen===m.allergen))];
+  const state=!checked.length?'noProfile':direct.length?'listed':row.matches.length||uncertain.length?'possible':'unconfirmed';
+  const matches=[...direct.map(m=>({...m,detail:'Term listed in menu text; actual recipe unverified.',evidence:(m.evidence||[]).map(e=>({...e,source:'Menu description'}))})),...row.matches.filter(m=>!direct.some(d=>d.allergen===m.allergen)),...uncertain.filter(m=>!direct.some(d=>d.allergen===m.allergen)&&!row.matches.some(d=>d.allergen===m.allergen))];
   const names=[...new Set(matches.map(m=>m.allergen))];
   const qs=[...row.questions,...(names.length?['Can the chef confirm whether this dish or any sauce contains '+names.join(', ')+'?']:[]),...BASE_QUESTIONS];
   return {...row,matches,state,listed:direct.map(x=>x.allergen),questions:[...new Set(qs)]};
  });
  const counts={listed:0,possible:0,unconfirmed:0,noProfile:0};
  for(const item of items)counts[item.state]++;
- return {items,counts,checked,truncated:String(raw||'').length>MAX_MENU_CHARS||String(raw||'').split(/\n+/).filter(x=>x.trim()).length>MAX_MENU_LINES};
+ return {items,counts,checked,advisories:general,unassigned,truncated:String(raw||'').length>MAX_MENU_CHARS||String(raw||'').split(/\n+/).filter(x=>x.trim()).length>MAX_MENU_LINES};
 }
 // Read only structured schema.org MenuItem data, never execute external code or
 // treat generic site navigation as menu ingredients.
