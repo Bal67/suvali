@@ -48,6 +48,10 @@ test('PostgreSQL migration and two-account RLS, family isolation, opt-out, delet
     assert.equal((await q('select * from allerlens_profiles')).length,2);
     assert.equal((await q('select * from allerlens_scans where profile_id=$1',[a.id])).length,0);
     assert.equal((await q('select * from allerlens_scans where profile_id=$1',[family.id])).length,1);
+    const [second]=await q("insert into allerlens_scans(profile_id,result) values ($1,'{}') returning id",[family.id]);
+    assert.equal((await q('delete from allerlens_scans where profile_id=$1 and id=$2 returning id',[a.id,scan.id])).length,0);
+    assert.equal((await q('delete from allerlens_scans where profile_id=$1 and id=$2 returning id',[family.id,scan.id])).length,1);
+    assert.deepEqual((await q('select id from allerlens_scans where profile_id=$1',[family.id])).map(r=>r.id),[second.id]);
     for(let i=0;i<45;i++)await q("insert into allerlens_scans(profile_id,result) values ($1,'{}')",[family.id]);
     assert.equal((await q('select * from allerlens_scans where profile_id=$1',[family.id])).length,40);
     for(let i=0;i<6;i++)await q("insert into allerlens_profiles(name) values ('Test family')");

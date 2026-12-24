@@ -1,6 +1,6 @@
 // Structure the observed wording; do not create, translate or infer ingredients.
 // Matching is done locally against the already selected allergy profile.
-import {isolateLabel} from './label-scanner.v181.js';
+import {isolateLabel} from './label-scanner.js';
 import {readLabel} from './engine.js';
 
 const MAX_ITEMS=160;

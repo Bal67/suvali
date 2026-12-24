@@ -1,7 +1,7 @@
 // Recheck saved package evidence locally against the active profile without
 // mutating the stored scan or confusing a trace warning with a listed ingredient.
 import {ALLERGENS,readLabel} from './engine.js';
-import {isolateLabel} from './label-scanner.v181.js';
+import {isolateLabel} from './label-scanner.js';
 import {registerIngredients} from './ingredient-register.js';
 import {compareProductEvidence} from './evidence-check.js';
 

@@ -1,20 +1,20 @@
 import {EXTRA_DISHES} from "./recipe-catalog.js";
 // Deliberately conservative rule-based prototype. Incomplete dictionary, not a safety clearance.
 export const ALLERGENS = {
- "Milk": ["milk","casein","caseinate","whey","buttermilk","milk powder","cheese","cream","butter","yogurt","ghee","lactalbumin","lactoglobulin","milk solids","skim milk","leite","queijo","manteiga","leche","queso","lait","fromage","beurre"],
- "Egg": ["egg","eggs","egg white","egg yolk","albumen","mayonnaise","meringue","ovo","ovos","maionese","huevo","huevos","oeuf","oeufs"],
- "Peanut": ["peanut","peanuts","groundnut","groundnuts","arachis","amendoim","cacahuate","cacahuetes","mani","arachide"],
- "Tree nuts": ["tree nut","tree nuts","almond","almonds","cashew","cashews","walnut","walnuts","pecan","pecans","pistachio","pistachios","hazelnut","hazelnuts","macadamia","brazil nut","brazil nuts","pine nut","pine nuts","pignoli","castanha de caju","noz","nozes","amendoa","amendoas","almendra","almendras","nuez","nueces","noix","amande"],
- "Crustacean shellfish": ["crustacean","crustaceans","shellfish","shrimp","shrimps","prawn","prawns","crab","lobster","crayfish","crawfish","camarao","caranguejo","lagosta","camaron","camarones","cangrejo","langosta","crevette","crabe","homard"],
- "Fish": ["fish","anchovy","anchovies","salmon","tuna","cod","tilapia","sardine","sardines","fish sauce","peixe","atum","salmao","pescado","atun","poisson","saumon"],
- "Wheat": ["wheat","wheat flour","semolina","durum","spelt","farina","trigo","farinha de trigo","harina de trigo","ble","farine de ble"],
- "Soy": ["soy","soya","soybean","soybeans","soyabean","soyabeans","tofu","tempeh","miso","edamame","soy sauce","soja","soya","soja sauce"],
- "Sesame": ["sesame","tahini","benne","gingelly","sesame seed","gergelim","sesamo","ajonjoli","sesame"],
- "Mollusks": ["mollusk","mollusks","mollusc","molluscs","clam","clams","oyster","oysters","mussel","mussels","scallop","scallops","squid","octopus","calamari"],
- "Mustard": ["mustard","mustard seed","mostarda","mostaza","moutarde"],
- "Celery": ["celery","celeriac","celery seed","aipo","apio","celeri"],
- "Lupin": ["lupin","lupine","lupini","tremoço"],
- "Sulfites": ["sulfite","sulfites","sulphite","sulphites","sulfur dioxide","sulphur dioxide","sodium metabisulfite","potassium metabisulfite"]
+ "Milk": ["milk","casein","caseinate","whey","buttermilk","milk powder","cheese","cream","butter","yogurt","ghee","lactalbumin","lactoglobulin","milk solids","skim milk","leite","queijo","manteiga","leche","queso","lait","fromage","beurre","latte","lattosio","siero di latte","milch","milchpulver","magermilchpulver","molke","molkenpulver","kasein","käse","sahne"],
+ "Egg": ["egg","eggs","egg white","egg yolk","albumen","mayonnaise","meringue","ovo","ovos","maionese","huevo","huevos","oeuf","oeufs","uovo","uova","albume","tuorlo","eier","ei","eiklar","eigelb"],
+ "Peanut": ["peanut","peanuts","groundnut","groundnuts","arachis","amendoim","cacahuate","cacahuetes","mani","arachide","arachidi","erdnuss","erdnüsse","erdnüssen","erdnussöl","erdnussmehl"],
+ "Tree nuts": ["tree nut","tree nuts","almond","almonds","cashew","cashews","walnut","walnuts","pecan","pecans","pistachio","pistachios","hazelnut","hazelnuts","macadamia","brazil nut","brazil nuts","pine nut","pine nuts","pignoli","castanha de caju","noz","nozes","amendoa","amendoas","almendra","almendras","nuez","nueces","noix","amande","nocciola","nocciole","mandorla","mandorle","noci","pistacchi","anacardi","frutta a guscio","haselnuss","haselnüsse","haselnüssen","haselnussmasse","haselnusspaste","mandeln","walnüsse","schalenfrüchte","pistazien","cashewkerne"],
+ "Crustacean shellfish": ["crustacean","crustaceans","shellfish","shrimp","shrimps","prawn","prawns","crab","lobster","crayfish","crawfish","camarao","caranguejo","lagosta","camaron","camarones","cangrejo","langosta","crevette","crabe","homard","crostacei","gamberi","gamberetti","granchio","krebstiere","garnelen","krabben","hummer"],
+ "Fish": ["fish","anchovy","anchovies","salmon","tuna","cod","tilapia","sardine","sardines","fish sauce","peixe","atum","salmao","pescado","atun","poisson","saumon","pesce","acciughe","salmone","tonno","fisch","sardellen","lachs","thunfisch"],
+ "Wheat": ["wheat","wheat flour","semolina","durum","spelt","farina","trigo","farinha de trigo","harina de trigo","ble","farine de ble","grano","frumento","farina di frumento","weizen","weizenmehl","dinkel","hartweizen"],
+ "Soy": ["soy","soya","soybean","soybeans","soyabean","soyabeans","tofu","tempeh","miso","edamame","soy sauce","soja","soya","soja sauce","soia","lecitina di soia","sojabohnen","sojalecithin","sojalecithine","sojabohnenöl","sojamehl","sojaöl"],
+ "Sesame": ["sesame","tahini","benne","gingelly","sesame seed","gergelim","sesamo","ajonjoli","sesame","sesamo","sesam","sesamsamen","sesamöl"],
+ "Mollusks": ["mollusk","mollusks","mollusc","molluscs","clam","clams","oyster","oysters","mussel","mussels","scallop","scallops","squid","octopus","calamari","molluschi","cozze","vongole","weich tiere","weichtiere","muscheln","austern","tintenfisch"],
+ "Mustard": ["mustard","mustard seed","mostarda","mostaza","moutarde","senape","senf","senfsamen"],
+ "Celery": ["celery","celeriac","celery seed","aipo","apio","celeri","sedano","sellerie"],
+ "Lupin": ["lupin","lupine","lupini","tremoço","lupini","lupinen","lupinenmehl"],
+ "Sulfites": ["sulfite","sulfites","sulphite","sulphites","sulfur dioxide","sulphur dioxide","sodium metabisulfite","potassium metabisulfite","solfiti","anidride solforosa","sulfite","schwefeldioxid"]
 };
 export const MAJOR=Object.keys(ALLERGENS).slice(0,9);
 export const ADDITIONAL=Object.keys(ALLERGENS).slice(9);
@@ -53,8 +53,8 @@ const norm = str => String(str||"").normalize("NFD").replace(/[\u0300-\u036f]/g,
 const escReg = str => str.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
 function includesTerm(text, term) {const t=norm(term);return t && new RegExp("(^| )"+escReg(t)+"( |$)").test(norm(text));}
 // A term match is evidence in a source, not a claim about allergen protein or safety.
-const advisory = /\b(?:may (?:also )?contain|may (?:also )?include|possibly contains?|manufactured (?:in|on)|processed (?:in|on)|made (?:in|on)|produced (?:in|on)|shared equipment|shared facility|shared production line|packed (?:in|on)|pode conter|puede contener|peut contenir|kann spuren von|può contenere)\b/i;
-const marker = /\b(?:may (?:also )?contain|may (?:also )?include|possibly contains?|manufactured (?:in|on)|processed (?:in|on)|made (?:in|on)|produced (?:in|on)|shared equipment|shared facility|shared production line|packed (?:in|on)|pode conter|puede contener|peut contenir|kann spuren von|può contenere|contains(?=\s*:)|ingredients(?=\s*:)|contém(?=\s*:)|contiene(?=\s*:)|contient(?=\s*:))\b/gi;
+const advisory = /\b(?:may (?:also )?contain|may (?:also )?include|possibly contains?|manufactured (?:in|on)|processed (?:in|on)|made (?:in|on)|produced (?:in|on)|shared equipment|shared facility|shared production line|packed (?:in|on)|pode conter|puede contener|peut contenir|kann(?: auch)?(?=\s+[^.!?\n]{0,200}\benthalten\b)|kann spuren von|pu[òo] contenere)\b/i;
+const marker = /\b(?:may (?:also )?contain|may (?:also )?include|possibly contains?|manufactured (?:in|on)|processed (?:in|on)|made (?:in|on)|produced (?:in|on)|shared equipment|shared facility|shared production line|packed (?:in|on)|pode conter|puede contener|peut contenir|kann(?: auch)?(?=\s+[^.!?\n]{0,200}\benthalten\b)|kann spuren von|pu[òo] contenere|contains(?=\s*:)|ingredients(?=\s*:)|contém(?=\s*:)|contiene(?=\s*:)|contient(?=\s*:))\b/gi;
 function segments(raw) {
   // Split at explicit headings/advisories even on a single line, keep advisory commas together.
   const text=String(raw||"").replace(/([.!?\n]+)\s*/g,"$1\n").replace(marker,(m,offset,whole)=>offset>0&&!/^(?:may|possibly|pode|puede|peut)\s*$/i.test(whole.slice(Math.max(0,offset-12),offset).trim())?"\n"+m:m);
@@ -68,7 +68,7 @@ function classifyTerm(clause,term,allergen) {
  const regex=new RegExp("(^| )"+escReg(t)+"(?= |$)","g"); let match, direct=false;
  while((match=regex.exec(n))) {
    const i=match.index+match[1].length, before=n.slice(0,i).trim(), after=n.slice(i+t.length).trim();
-   const negated=/(?:^| )(?:no|without|free from|does not contain|doesn t contain|sem|sin|sans)$/.test(before)||/^(?:free|less)(?: |$)/.test(after);
+   const negated=/(?:^| )(?:no|without|free from|does not contain|doesn t contain|sem|sin|sans|senza|ohne)$/.test(before)||/^(?:free|less)(?: |$)/.test(after);
    const ambiguous=allergen==="Milk"&&((["milk","butter","cream","cheese","yogurt"].includes(t)&&/(?:^| )(?:cocoa|peanut|almond|cashew|coconut|oat|soy|rice|plant based|vegan|non dairy|dairy free)$/.test(before))||(t==="cream"&&after.startsWith("of tartar"))||(["manteiga","beurre"].includes(t)&&/^de (?:cacau|cacao)(?: |$)/.test(after)));
    if(!negated&&!ambiguous)direct=true;
  }

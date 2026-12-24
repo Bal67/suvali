@@ -96,3 +96,7 @@ Original Suvali application code is MIT-licensed; see LICENSE. Third-party depen
 - [Open Food Facts](https://openfoodfacts.github.io/documentation/)
 - [Food-101 ONNX model](https://huggingface.co/onnx-community/swin-finetuned-food101-ONNX)
 - [FDA food allergy information](https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/food-allergies)
+
+### 0.18.4 — individual history management and international barcode evidence
+
+Swipe left on a mobile history entry to reveal Delete, or use the desktop action / saved scan details. Deletion is confirmed and scoped to one scan and the current profile. Existing database row-level security remains in force. Exact barcode lookup requests localized ingredient fields, structured partial data and allergen/trace tags. Italian and German terms extend the existing English, Portuguese, Spanish and French matching dictionary. If the record has a public ingredient photo but no text, the device attempts OCR; these readings are provisional. Missing or unsupported-language data stays unknown and offers direct label capture linked to the barcode. A previous linked label is displayed separately with its date, never treated as current evidence. Neither a database match nor a previously read label guarantees safety. No additional cloud inference or service is required for these features.

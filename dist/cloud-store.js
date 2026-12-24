@@ -29,6 +29,7 @@ export function cloudStore(client){
       if(new TextEncoder().encode(JSON.stringify(result)).length>60000)throw new Error('This result is too large for cloud history. It remains visible but was not saved.');
       return checked(await scans().insert({profile_id:profileId,result}).select('id,created_at').single())
     },
+    async deleteScan(profileId,scanId){return checked(await scans().delete().eq('profile_id',profileId).eq('id',scanId).select('id').single())},
     async clearHistory(id){checked(await scans().delete().eq('profile_id',id))},
     async deleteProfile(id){checked(await profiles().delete().eq('id',id).select().single())}
   }

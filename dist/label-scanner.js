@@ -1,13 +1,13 @@
 // Keep OCR evidence verbatim, except for whitespace. Never infer missing ingredients.
 const INGREDIENT = 'ingredients?|ingredientes?|ingrédients?|zutaten|ingredienti';
-const ADVISORY = 'may\\s+(?:also\\s+)?(?:contain|include)(?:\\s+traces\\s+of)?|possibly\\s+contains?|contains?|allergen(?:s|\\s+(?:information|advice|statement))?|allergy\\s+(?:information|advice|warning)|(?:this\\s+product\\s+is\\s+)?(?:manufactured|produced|made|processed|packed)\\s+(?:in|on|using|with)|(?:uses?|shares?)\\s+(?:shared\\s+)?(?:equipment|facilit(?:y|ies))|shared\\s+(?:equipment|facility|production line)|pode\\s+conter|contém|alérgicos|puede\\s+contener|contiene|alérgenos|peut\\s+contenir|contient|allergènes|kann\\s+spuren\\s+von|enthält|può\\s+contenere|contiene';
+const ADVISORY = 'may\\s+(?:also\\s+)?(?:contain|include)(?:\\s+traces\\s+of)?|possibly\\s+contains?|contains?|allergen(?:s|\\s+(?:information|advice|statement))?|allergy\\s+(?:information|advice|warning)|(?:this\\s+product\\s+is\\s+)?(?:manufactured|produced|made|processed|packed)\\s+(?:in|on|using|with)|(?:uses?|shares?)\\s+(?:shared\\s+)?(?:equipment|facilit(?:y|ies))|shared\\s+(?:equipment|facility|production line)|pode\\s+conter|contém|alérgicos|puede\\s+contener|contiene|alérgenos|peut\\s+contenir|contient|allergènes|kann\\s+spuren\\s+von|kann(?=\\s+[^.!?\\n]{0,200}\\benthalten\\b)|enthält|pu[òo]\\s+contenere|contiene';
 const OTHER = 'nutrition(?:al)?\\s+(?:facts|information|values)|serving\\s+size|(?:use|sell|best)\\s+by|best\\s+before|expiry|expiration|directions|storage(?:\\s+instructions)?|(?:keep|store)\\s+(?:refrigerated|in\\s+a)|net\\s+(?:weight|wt)|(?:distributed|imported)\\s+by|informação\\s+nutricional|información\\s+nutricional|valeurs\\s+nutritionnelles|nährwert(?:angaben)?|valori\\s+nutrizionali';
 const ingredientHeading=new RegExp('(?:^|[\\s.;])('+INGREDIENT+')\\s*[:：]', 'iu');
 const ingredientLine=new RegExp('^\\s*('+INGREDIENT+')\\s*(?:[:：]|$)', 'iu');
 const advisoryLine=new RegExp('^\\s*(?:'+ADVISORY+')(?=\\s|[:：.]|$)', 'iu');
 const otherLine=new RegExp('^\\s*(?:'+OTHER+')(?=\\s|[:：.]|$)', 'iu');
 const inlineBoundary=new RegExp('([.!;]\\s+)((?:'+ADVISORY+'|'+OTHER+')(?=\\s|[:：.]|$))', 'giu');
-const inlineHeading=new RegExp('([ \t]+)((?:may\\s+(?:also\\s+)?contain|contains|allergy\\s+advice|allergen\\s+information|pode\\s+conter|puede\\s+contener|peut\\s+contenir)\\s*[:：])','giu');
+const inlineHeading=new RegExp('([ \t]+)((?:may\\s+(?:also\\s+)?contain|contains|allergy\\s+advice|allergen\\s+information|pode\\s+conter|puede\\s+contener|peut\\s+contenir|pu[òo]\\s+contenere|kann\\s+spuren\\s+von)\\s*[:：])','giu');
 const uncertain=/\[illegible\]|\[unreadable\]|\[cropped\]|\[unclear\]|\uFFFD|\.{3}|…|\?{2,}/iu;
 const ended=s=>/[.!?]\s*$/.test(s);
 const trimLine=s=>s.replace(/\s+/g,' ').trim();
