@@ -69,7 +69,7 @@ function classifyTerm(clause,term,allergen) {
  while((match=regex.exec(n))) {
    const i=match.index+match[1].length, before=n.slice(0,i).trim(), after=n.slice(i+t.length).trim();
    const negated=/(?:^| )(?:no|without|free from|does not contain|doesn t contain|sem|sin|sans)$/.test(before)||/^(?:free|less)(?: |$)/.test(after);
-   const ambiguous=allergen==="Milk"&&((["milk","butter","cream","cheese","yogurt"].includes(t)&&/(?:^| )(?:cocoa|peanut|almond|cashew|coconut|oat|soy|rice|plant based|vegan|non dairy|dairy free)$/.test(before))||(t==="cream"&&after.startsWith("of tartar")));
+   const ambiguous=allergen==="Milk"&&((["milk","butter","cream","cheese","yogurt"].includes(t)&&/(?:^| )(?:cocoa|peanut|almond|cashew|coconut|oat|soy|rice|plant based|vegan|non dairy|dairy free)$/.test(before))||(t==="cream"&&after.startsWith("of tartar"))||(["manteiga","beurre"].includes(t)&&/^de (?:cacau|cacao)(?: |$)/.test(after)));
    if(!negated&&!ambiguous)direct=true;
  }
  return direct?"match":"possible";

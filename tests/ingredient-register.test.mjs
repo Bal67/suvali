@@ -68,3 +68,15 @@ test('device-first reliable read registers ingredients with zero cloud requests;
  assert.equal(registered.incomplete,true);
  assert.ok(registered.ingredients.some(x=>x.name==='milk'));assert.ok(registered.ingredients.some(x=>x.name==='cocoa'));
 });
+
+test('Portuguese and French cocoa butter wording is not a confirmed milk ingredient; separate milk stays direct',()=>{
+ for(const text of ['Ingredientes: cacau (massa de cacau, manteiga de cacau), açúcar.\nPode conter: leite.','Ingrédients: cacao, beurre de cacao, sucre.\nPeut contenir: lait.']){
+  const r=register(text,['Milk']);
+  const cocoa=r.ingredients.find(x=>/manteiga|beurre/.test(x.name));
+  assert.deepEqual(cocoa.listed,[]);assert.deepEqual(cocoa.possible,['Milk']);
+  assert.equal(readLabel(text,['Milk'])[0].type,'possible');
+ }
+ for(const text of ['Ingredientes: manteiga, leite, açúcar.','Ingrédients: beurre, lait, sucre.']){
+  assert.equal(readLabel(text,['Milk'])[0].type,'match');
+ }
+});
