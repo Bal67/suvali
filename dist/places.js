@@ -11,7 +11,7 @@ export async function suggestRestaurants({query,area="",bias=null,client=null,si
   }
   if(signal?.aborted)throw new DOMException("Aborted","AbortError");
   const body={kind:"places",query,area};if(bias)body.bias=bias;
-  const r=await fetcher(endpoint,{method:"POST",headers,body:JSON.stringify(body),signal,cache:"no-store"});
+  let r;try{r=await fetcher(endpoint,{method:"POST",headers,body:JSON.stringify(body),signal,cache:"no-store"})}catch(e){if(e?.name==="AbortError")throw e;throw Error("Suggestions are temporarily unavailable. Enter the location manually.")}
   const data=await r.json().catch(()=>({}));
   if(!r.ok)throw Error(r.status===429?"Suggestion limit reached — you can still enter the location manually.":"Suggestions are temporarily unavailable. Enter the location manually.");
   if(data.provider!=="Amazon Location Service"||data.kind!=="places"||!Array.isArray(data.items))throw Error("Suggestions unavailable. Enter the location manually.");
