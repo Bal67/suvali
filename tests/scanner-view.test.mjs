@@ -18,13 +18,13 @@ test('scanner flow renders automatic label analysis, focused evidence, optional 
  const originalFetch=globalThis.fetch;
  try{
   const mod=await import(pathToFileURL(file));mod.setMode('label');
-  assert.match(mod.scanForm(),/Enter or correct ingredients/);
+  assert.match(mod.scanForm(),/Need to enter ingredients by hand/);
   assert.doesNotMatch(mod.scanForm(),/ocr-confirm|Read with Amazon Nova|Read on this device instead/);
   await mod.runLabelScan({local:async()=>({text:'Test brand\nIngredients: milk, sugar.\nMay contain peanuts.\nUse by date',confidence:99}),enabled:()=>true,fallback:async()=>{throw Error('Unexpected paid request')}});
   assert.equal(fields['#ingredients'].value,'Ingredients: milk, sugar.\nMay contain peanuts.');
   assert.match(fields['#result'].innerHTML,/Ingredient match found/);
-  assert.match(fields['#result'].innerHTML,/Ingredients & allergen statements/);
-  assert.match(fields['#result'].innerHTML,/Correct extracted text/);
+  assert.match(fields['#result'].innerHTML,/Recognized ingredients/);assert.match(fields['#result'].innerHTML,/ingredient-token/);assert.match(fields['#result'].innerHTML,/<details class="scanner-more ingredient-source"><summary>View original evidence<\/summary>/);
+  assert.match(fields['#result'].innerHTML,/Correct ingredient reading/);
   assert.doesNotMatch(fields['#result'].innerHTML,/Test brand|Use by date/);
   assert.equal(fields['#result'].scrolled,true);
   assert.equal(button.disabled,false);

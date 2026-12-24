@@ -45,7 +45,7 @@ export function isolateLabel(raw, confidence=null) {
  });
  const incomplete=!complete||uncertain.test(isolated)||advisory.some(s=>/[,;:–-]$/.test(s.text))||text.length>=16000;
  const reliable=Number.isFinite(confidence)&&confidence>=85&&!incomplete;
- return {text:isolated,hasIngredients,hasAdvisory:advisory.length>0,incomplete,reliable,confidence};
+ return {text:isolated,hasIngredients,hasAdvisory:advisory.length>0,incomplete,reliable,confidence,sections:sections.map(({kind,text})=>({kind,text}))};
 }
 // Local OCR always runs first. At most one fallback, and only for an inadequate
 // local read. If cloud fails, return partial local evidence, never a clean bill.
