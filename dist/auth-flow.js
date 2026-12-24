@@ -29,7 +29,7 @@ export function authErrorMessage(e){
  switch(e?.code){
  case 'EMAIL_NOT_VERIFIED':return 'Your email is not verified yet. Open the newest verification email, then sign in here. Wait at least 60 seconds before resending.';
  case 'INVALID_EMAIL_OR_PASSWORD':return 'Email or password is incorrect. If you have verified your email, use Forgot password to reset it.';
- case 'INVALID_CALLBACK_URL':case 'INVALID_ORIGIN':return 'This app address was not accepted by AWS. Open Suvali’s current preview address and try again.';
+ case 'INVALID_CALLBACK_URL':case 'INVALID_ORIGIN':return 'This app address was not accepted by AWS. Open Suvali’s official app address and try again.';
  case 'INVALID_TOKEN':case 'TOKEN_EXPIRED':return 'This email link is invalid or expired. Request a fresh verification or password-reset email.';
  case 'SESSION_NOT_FOUND':return 'Your session could not be established. Sign in again using the email you verified.';
  case 'over_request_rate_limit':return 'Too many requests. Please wait '+(Number.isFinite(e.retryAfter)&&e.retryAfter>0?Math.ceil(e.retryAfter)+' seconds':'at least a minute')+' before trying again.';

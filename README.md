@@ -2,7 +2,7 @@
 
 **Know your food. Know what to verify.** Suvali is a food-allergy investigation companion for grocery shopping, cooking and dining out. Built for the AWS Amplify Your Ideas Competition, Social Good category.
 
-[Try the live Suvali preview](https://preview-c6aq--allerlens.amplify.app/)
+[Try Suvali](https://suvali.amplify.app/) · [Original preview address](https://preview-c6aq--allerlens.amplify.app/)
 
 ## What it does
 
@@ -68,6 +68,8 @@ npm test
 ```
 
 The `amplify.jsonc` config specifies verified email/password auth and a one-BCU backend; the SQL migrations define data and RLS. For prebuilt hosting, zip the **contents** of `dist/` with index.html at the archive root. Use Amplify's existing/new preview environment and the documented prebuilt artifact upload flow. To create a backend, use Amplify Gen 3 full-stack setup/migrations first. The app source is already in dist; a conventional CLI source deployment excludes deploy.output_directory, so move the source to an input directory and adapt the build before using automatic source packaging.
+
+For a second, frontend-only Amplify app, preserve the existing backend URL and publishable client key in its private deployment build configuration. Set the new stable HTTPS origin in `SUVALI_AUTH_ORIGIN`; add exactly that verified domain to the existing backend's `backend.auth.trustedOrigins` and the existing Nova HTTP API's CORS origins. Keep the previous trusted origins and verification settings unchanged. Do not provision another database or reset the shared quota counters. Sign-in sessions and guest-only local storage are per website origin, so returning users must sign in on the new hostname and guest-only data is not copied automatically.
 
 The Nova backend is opt-in. See [backend setup](backend/README.md) before creating separately metered resources. The included Lambda function template expects an existing execution role, usage table and API. It does not provision all supporting infrastructure. The repo does not include credentials, real user data, private Figma files, or production configuration.
 

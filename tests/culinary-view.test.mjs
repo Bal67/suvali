@@ -34,7 +34,7 @@ test('culinary home, scan selection and task views keep scan controls and eviden
 test('offline shell contains all new theme assets and versioned cache',()=>{
  const sw=readFileSync(new URL('../dist/sw.js',import.meta.url),'utf8');
  const html=readFileSync(new URL('../dist/index.html',import.meta.url),'utf8');
- assert.match(sw,/suvali-v173-dining-card-layout/);assert.match(sw,/culinary\.css/);assert.match(html,/culinary\.css/);
+ assert.match(sw,/suvali-v174-branded-origin/);assert.match(sw,/culinary\.css/);assert.match(html,/culinary\.css/);
  const assets=sw.match(/const ASSETS=(\[.*?\]);/)[1];
  for(const p of JSON.parse(assets))if(p!=='./')assert.ok(readFileSync(new URL('../dist/'+p,import.meta.url)).length,p);
 });

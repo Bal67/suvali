@@ -2,9 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {accountCallback,accountLanding,sessionStatus,authErrorMessage} from '../dist/auth-flow.js';
 
-test('email links target stable preview account, never a retired deployment',()=>{
+test('email links target the configured stable account origin, never a retired deployment',()=>{
  assert.equal(accountCallback('https://deployment--example.amplify.app/#account','verification','https://preview-example--example.amplify.app'),'https://preview-example--example.amplify.app/?auth=verification#account');
  assert.equal(accountCallback('https://deployment--example.amplify.app/?amplifygen3_code=secret#account','reset','https://preview-example--example.amplify.app'),'https://preview-example--example.amplify.app/?auth=reset#account');
+ assert.equal(accountCallback('https://deployment--example.amplify.app/#account','verification','https://app-example.amplify.app'),'https://app-example.amplify.app/?auth=verification#account');
+ assert.equal(accountCallback('https://app-example.amplify.app/#account','reset','https://app-example.amplify.app'),'https://app-example.amplify.app/?auth=reset#account');
  assert.equal(accountCallback('http://localhost:8000/','verification'),'http://localhost:8000/?auth=verification#account');
 });
 test('recognizes comeback, old SDK landing and password reset without accepting a URL as verified',()=>{
