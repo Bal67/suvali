@@ -293,4 +293,49 @@ class MenuCacheTests(unittest.TestCase):
             self.assertEqual(h.handler(self.restaurant_event(),None)["statusCode"],503)
             self.assertEqual(h.handler(self.restaurant_event(),None)["statusCode"],409)
             self.assertEqual(paid.call_count,1)
+
+class PlacesTests(unittest.TestCase):
+    def place_event(self,**kw):
+        e=guest();e['body']=json.dumps({'kind':'places','query':'Little V',**kw});return e
+    def test_place_reservation_and_label_data(self):
+        from unittest.mock import Mock
+        db=FakeDB();places=Mock();places.suggest.return_value={'PricingBucket':'Label','ResultItems':[
+          {'SuggestResultItemType':'Place','Title':'Little V','Place':{'PlaceType':'PointOfInterest','PlaceId':'not-returned','Address':{'Label':'Little V, 2640 E League City Pkwy, League City, TX'}}},
+          {'SuggestResultItemType':'Place','Title':'Street','Place':{'PlaceType':'Street','Address':{'Label':'Street'}}},
+          {'SuggestResultItemType':'Query','Title':'Restaurant'},
+          {'SuggestResultItemType':'Place','Title':'Little V','Place':{'PlaceType':'PointOfInterest','Address':{'Label':'Little V, 2640 E League City Pkwy, League City, TX'}}}]}
+        with patch.dict(os.environ,ENV),patch.object(h.boto3,'client',side_effect=[db,places]):
+            out=h.handler(self.place_event(area='League City, TX'),None)
+        self.assertEqual(out['statusCode'],200)
+        self.assertEqual(json.loads(out['body'])['items'],[{'name':'Little V','address':'2640 E League City Pkwy, League City, TX'}])
+        clauses=db.calls[0]['TransactItems'];keys=[x['Update']['Key']['pk']['S'] for x in clauses]
+        self.assertEqual(keys[0],'places-lifetime');self.assertNotIn('lifetime',keys);self.assertNotIn(':expiry',clauses[0]['Update']['ExpressionAttributeValues'])
+        self.assertNotIn('Little V',json.dumps(db.calls));self.assertNotIn('192.0.2.44',json.dumps(db.calls))
+        self.assertEqual(places.suggest.call_count,1)
+        self.assertEqual(places.suggest.call_args.kwargs,{'QueryText':'Little V restaurant League City, TX','MaxResults':12,'IntendedUse':'SingleUse','Filter':{'BoundingBox':[-180,-90,180,90]}})
+    def test_invalid_or_exhausted_never_calls_places(self):
+        from unittest.mock import Mock
+        db=FakeDB(True);places=Mock()
+        with patch.dict(os.environ,ENV),patch.object(h.boto3,'client',return_value=db) as client:
+            for kw in [{'query':'ab'},{'bias':[999,0]},{'bias':[True,1]},{'bias':[0,float('nan')]},{'profile':['Milk']},{'area':'a\n'}]:
+                self.assertEqual(h.handler(self.place_event(**kw),None)['statusCode'],400)
+            client.assert_not_called()
+        with patch.dict(os.environ,ENV),patch.object(h.boto3,'client',return_value=db) as client:
+            self.assertEqual(h.handler(self.place_event(),None)['statusCode'],429);self.assertEqual(client.call_count,1)
+        places.suggest.assert_not_called()
+    def test_bias_rounded_and_no_additional_features(self):
+        from unittest.mock import Mock
+        db=FakeDB();places=Mock();places.suggest.return_value={'ResultItems':[]}
+        with patch.dict(os.environ,ENV),patch.object(h.boto3,'client',side_effect=[db,places]):
+            self.assertEqual(h.handler(self.place_event(bias=[-95.4111,29.78321]),None)['statusCode'],200)
+        self.assertEqual(places.suggest.call_args.kwargs['BiasPosition'],[-95.4,29.8]);self.assertNotIn('AdditionalFeatures',places.suggest.call_args.kwargs)
+    def test_signed_in_uses_person_quota_and_lifetime_boundary(self):
+        from unittest.mock import Mock
+        db=FakeDB();db.rows['places-lifetime']={'pk':{'S':'places-lifetime'},'used':{'N':str(h.PLACES_LIFETIME_LIMIT-1)}}
+        places=Mock();places.suggest.return_value={'ResultItems':[]};e=self.place_event();e['headers']={'Authorization':'Bearer a.b.c'}
+        with patch.dict(os.environ,ENV),patch.object(h,'authenticate',return_value='hashed'),patch.object(h.boto3,'client',side_effect=[db,places,db]):
+            self.assertEqual(h.handler(e,None)['statusCode'],200);self.assertEqual(h.handler(e,None)['statusCode'],429)
+        self.assertEqual(places.suggest.call_count,1);self.assertEqual(int(db.rows['places-lifetime']['used']['N']),h.PLACES_LIFETIME_LIMIT)
+        self.assertTrue(any(k.startswith('places-user:') for k in db.rows))
+
 if __name__=="__main__":unittest.main()

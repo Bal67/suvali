@@ -77,7 +77,9 @@ The Nova backend is opt-in. See [backend setup](backend/README.md) before creati
 
 The hackathon deployment uses the Amplify Basic plan with no monthly plan fee and AWS account Free plan. Separate services are metered. On December 23, 2026, account-wide AWS Cost Explorer reported roughly $0.01 estimated gross month-to-date charges before credits and billing delays. A $10 budget alerts at 70% and 90%; alerts are not a hard cap.
 
-Server-side lifetime and daily reservation limits apply even to guests. Grounded menu searches are weighted; the cache has separately bounded hits and an atomic lease to prevent duplicate paid searches. Monitor API Gateway, Lambda, DynamoDB, Bedrock and hosting actual usage. Never enable overage or upgrade a plan without reviewing costs.
+Restaurant autocomplete uses the Amazon Location Service Places Suggest API (SingleUse, Label bucket) via the existing bounded API. It displays real point-of-interest labels, not model-generated places. Typing is debounced; optionally search using a city or explicit coarse device location. Select a branch to auto-fill the address; manual entry still works. Suggestions and coordinates are not stored as a Places index. The public menu itself is independently retrieved by Nova; review the location and citations. [Location data attribution](https://docs.aws.amazon.com/location/latest/developerguide/data-attribution.html).
+
+Server-side lifetime and daily reservation limits apply even to guests. Places has its own non-expiring 2,000-call counter and per-day limits; the Ohio Label price verified on December 23, 2026 was $0.20 per 1,000 requests, or $0.40 before free-tier credits and ancillary costs at the app limit. Grounded menu searches are weighted; the cache has separately bounded hits and an atomic lease to prevent duplicate paid searches. Monitor API Gateway, Lambda, DynamoDB, Bedrock and hosting actual usage. Never enable overage or upgrade a plan without reviewing costs.
 
 ## Tests
 

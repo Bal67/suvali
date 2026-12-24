@@ -1,0 +1,1 @@
+{"Version":"2012-10-17","Statement":[{"Sid":"OnlySuggestForOhioDefaultProvider","Effect":"Allow","Action":"geo-places:Suggest","Resource":"arn:aws:geo-places:us-east-2::provider/default"}]}
