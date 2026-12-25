@@ -2,6 +2,7 @@
 // enforces ownership independently of the UI. Never store cloud health data in localStorage.
 import {cloudConfig} from './cloud-config.js';
 import {preferencesOf} from './profile-prefs.js';
+import {normalizedGTIN,MEMORY_FIELDS,CATALOG_FIELDS,MEMORY_LIMIT,VERSION_LIMIT,sameObservation} from './product-memory.js';
 export async function connectCloud(){
   if(!cloudConfig.url||!cloudConfig.key)return null;
   const {createClient}=await import('./vendor/cloud-sdk.mjs');
@@ -29,6 +30,23 @@ export function cloudStore(client){
       if(new TextEncoder().encode(JSON.stringify(result)).length>60000)throw new Error('This result is too large for cloud history. It remains visible but was not saved.');
       return checked(await scans().insert({profile_id:profileId,result}).select('id,created_at').single())
     },
+    async productLabels(code=null){
+      let q=client.from('suvali_product_labels').select(MEMORY_FIELDS).order('captured_at',{ascending:false});
+      if(code!==null){const gtin=normalizedGTIN(code);if(!gtin)return [];q=q.eq('gtin',gtin)}
+      return checked(await q.limit(code===null?MEMORY_LIMIT:VERSION_LIMIT))||[];
+    },
+    async catalogLabels(code){
+      const gtin=normalizedGTIN(code);if(!gtin)return [];
+      return checked(await client.from('suvali_product_catalog').select(CATALOG_FIELDS).eq('gtin',gtin).order('reviewed_at',{ascending:false}).limit(VERSION_LIMIT))||[];
+    },
+    async rememberProduct(observation){
+      const existing=await this.productLabels(observation.gtin);
+      const duplicate=existing.find(r=>sameObservation(r,observation));if(duplicate)return {row:duplicate,duplicate:true};
+      if(existing.length>=VERSION_LIMIT)throw Error('This barcode already has four saved labels. Remove an older reading first.');
+      try{return {row:checked(await client.from('suvali_product_labels').insert(observation).select(MEMORY_FIELDS).single()),duplicate:false}}
+      catch(e){if(e.code==='WRITE_CONFLICT'||e.code==='23505'){const retry=(await this.productLabels(observation.gtin)).find(r=>sameObservation(r,observation));if(retry)return {row:retry,duplicate:true}}throw e}
+    },
+    async forgetProduct(id){return checked(await client.from('suvali_product_labels').delete().eq('id',id).select('id').single())},
     async deleteScan(profileId,scanId){return checked(await scans().delete().eq('profile_id',profileId).eq('id',scanId).select('id').single())},
     async clearHistory(id){checked(await scans().delete().eq('profile_id',id))},
     async deleteProfile(id){checked(await profiles().delete().eq('id',id).select().single())}

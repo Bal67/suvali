@@ -100,3 +100,7 @@ Original Suvali application code is MIT-licensed; see LICENSE. Third-party depen
 ### 0.18.4 — individual history management and international barcode evidence
 
 Swipe left on a mobile history entry to reveal Delete, or use the desktop action / saved scan details. Deletion is confirmed and scoped to one scan and the current profile. Existing database row-level security remains in force. Exact barcode lookup requests localized ingredient fields, structured partial data and allergen/trace tags. Italian and German terms extend the existing English, Portuguese, Spanish and French matching dictionary. If the record has a public ingredient photo but no text, the device attempts OCR; these readings are provisional. Missing or unsupported-language data stays unknown and offers direct label capture linked to the barcode. A previous linked label is displayed separately with its date, never treated as current evidence. Neither a database match nor a previously read label guarantees safety. No additional cloud inference or service is required for these features.
+
+### Product memory
+
+Suvali can remember ingredient and allergen-advisory readings from real label scans linked to an exact barcode. Account-wide private memory is kept separate from allergy profiles and scan history, and earlier evidence is never a current safety verification. A separate reviewed catalog schema supports future shared product evidence without automatically publishing user submissions. See [Product memory](docs/PRODUCT-MEMORY.md).

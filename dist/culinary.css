@@ -695,3 +695,15 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
  .history-entry .history-row:hover{background:var(--surface,#fffdf9)}
 }
 @media(prefers-reduced-motion:reduce){.history-entry .history-row{transition:none}}
+
+/* Barcode-linked product memory: compact, warm, evidence-first. */
+.product-memory-action,.product-memory-panel{margin:18px 0;border:1px solid var(--line,#e9d7c9);border-radius:20px;padding:20px;background:#fffaf4}
+.product-memory-action h3,.product-memory-panel h3{margin:0 0 8px}
+.product-memory-action p{margin:6px 0 12px}
+.product-memory-row{border-top:1px solid #e8d6c7;padding:16px 0 8px;overflow-wrap:anywhere}
+.product-memory-row small{display:block;color:#75594b;margin:6px 0 10px}
+.product-memory-row .status{display:block;margin:12px 0}
+.product-memory-row .status p{font-size:.9rem;margin:6px 0 0}
+.product-memory-delete{color:#994438;flex-shrink:0}
+.product-memory-action .text-link{margin:8px 0 0}
+@media(max-width:640px){.product-memory-action,.product-memory-panel{padding:16px}.product-memory-row .result-head{gap:10px}.product-memory-row .result-head>div{min-width:0}}
