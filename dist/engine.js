@@ -14,6 +14,7 @@ export const ALLERGENS = {
  "Mustard": ["mustard","mustard seed","mostarda","mostaza","moutarde","senape","senf","senfsamen"],
  "Celery": ["celery","celeriac","celery seed","aipo","apio","celeri","sedano","sellerie"],
  "Lupin": ["lupin","lupine","lupini","tremoço","lupini","lupinen","lupinenmehl"],
+ "Gluten-containing grains": ["gluten","wheat","wheat flour","barley","rye","spelt","triticale","semolina","durum","malt","malt extract","trigo","cevada","centeio","cebada","centeno","orge","seigle","gerste","roggen"],
  "Sulfites": ["sulfite","sulfites","sulphite","sulphites","sulfur dioxide","sulphur dioxide","sodium metabisulfite","potassium metabisulfite","solfiti","anidride solforosa","sulfite","schwefeldioxid"]
 };
 export const MAJOR=Object.keys(ALLERGENS).slice(0,9);

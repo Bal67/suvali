@@ -80,7 +80,7 @@ test('signed-in scanner saves label evidence and recalls under active allergies 
   await mod.waitWrites();assert.equal(rows.length,1);assert.equal(rows[0].gtin,'00036000291452');assert.match(fields['#result'].innerHTML,/Do not eat — Soy listed/);
   await mod.saveProductResult(mod.getLast());assert.equal(rows.length,1);
   assert.equal(contributions.length,0,'private save must not automatically share');
-  assert.match(fields['#result'].innerHTML,/Contribute label to Suvali/);
+  assert.match(fields['#result'].innerHTML,/Contribute label to AllerWise/);
   globalThis.confirm=()=>false;await mod.shareScannedLabel(mod.getLast());assert.equal(contributions.length,0);
   globalThis.confirm=()=>true;await mod.shareScannedLabel(mod.getLast());assert.equal(contributions.length,1);
   mod.setup(memoryStore);await mod.barcode(code);

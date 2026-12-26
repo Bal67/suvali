@@ -12,7 +12,7 @@ const profiles=[
 const state={user:{email:'test@example.test'},profiles,activeId:'me',status:'signedIn',available:true,historyCount:3,flaggedCount:1,recentScans:[{id:'scan',title:'Apple <img>',kind:'Meal',timestamp:'2026-12-23T00:00:00Z'}]};
 test('personalized dashboard shows actual data, active identity, preferences, and escaped history',()=>{
  const html=accountView(state,esc,icon);
- assert.match(html,/Your Suvali./);assert.match(html,/Britt &lt;script&gt;/);assert.doesNotMatch(html,/<script>/);
+ assert.match(html,/Your AllerWise./);assert.match(html,/Britt &lt;script&gt;/);assert.doesNotMatch(html,/<script>/);
  assert.match(html,/theme-rose identity-avatar/);assert.match(html,/<strong>2<\/strong><small>Allergens tracked/);
  assert.match(html,/<strong>3<\/strong><small>Saved scans/);assert.match(html,/<strong>1<\/strong><small>Flagged checks/);
  assert.match(html,/id="account-remember-history" aria-label="Save scan history">/);

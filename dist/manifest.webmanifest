@@ -1,6 +1,6 @@
 {
-  "name": "Suvali \u2014 Food Allergy Companion",
-  "short_name": "Suvali",
+  "name": "AllerWise \u2014 Food Allergy Companion",
+  "short_name": "AllerWise",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

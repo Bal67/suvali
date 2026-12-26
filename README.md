@@ -1,10 +1,16 @@
-# Suvali
+# AllerWise (working name)
 
-**Know your food. Know what to verify.** Suvali is a food-allergy investigation companion for grocery shopping, cooking and dining out. Built for the AWS Amplify Your Ideas Competition, Social Good category.
+**Food allergies. For you and the people you love.** AllerWise is a food-allergy investigation companion for grocery shopping, cooking and dining out. Built for the AWS Amplify Your Ideas Competition, Daily Life Enhancement category.
 
-[Try Suvali](https://suvali.amplify.app/) · [Original preview address](https://preview-c6aq--allerlens.amplify.app/)
+[Try the app](https://suvali.amplify.app/) · [Original preview address](https://preview-c6aq--allerlens.amplify.app/)
 
 ## What it does
+
+- **Instant first visit:** fictional, interactive label evidence with adjustable sample allergens; separate from the real profile or history until explicitly added. The three primary jobs are packaged food, restaurant menus and allergy cards.
+- **Family table:** select all diners, see per-person and group counts, and prioritize menu descriptions with no selected terms detected for discussion with staff. No dish is certified suitable.
+- **Offline basics and saved menus:** after a successful cached visit, use guest manual checks, local profile, card and saved menu snapshots offline. Menu snapshots store text, source and date on the device only, not the allergy profile; live lookups, model downloads and cloud sync require a connection. Saved menus may be outdated.
+- **Dietary tracking:** additional gluten-containing grain terms and custom ingredient words are supported. These do not establish celiac suitability, halal certification or low-FODMAP compliance. Card text can be shared through the device's native share sheet when supported.
+
 
 - Scan or enter barcodes to retrieve available product ingredients and allergen declarations from Open Food Facts.
 - Photograph ingredient labels for device-first recognition and automatic structured ingredient registration, with optional Nova fallback. Ingredient entries are displayed individually, compound subingredients stay together, and allergen declarations and shared-equipment warnings stay separate. Barcode results use the same registered ingredient view. Original source wording is available only on demand for verification; manual correction is optional. Saved scans retain structured entries when history is enabled. A direct selected-allergen match displays a prominent avoid warning and highlighted ingredient evidence; advisory-only evidence is shown separately. Saved barcode and label results are automatically rechecked against the active profile without modifying the original record. This comparison runs locally and does not consume paid model calls.
