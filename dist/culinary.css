@@ -714,3 +714,108 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
 .community-controls .secondary { width:auto; }
 .community-note { border:1px solid #e5c9b8; border-radius:14px; padding:12px 16px; background:#fdf1e7; margin:12px 0; }
 .community-note p, .product-memory-panel .note p { margin:.35rem 0 0; }
+
+/* Camera-first scanner. A single visual guide and primary action; quiet alternatives. */
+.camera-first{max-width:1160px;margin-inline:auto}
+.camera-first .scan-header{width:100%;max-width:640px;margin:0 auto 14px}
+.camera-first .task-title h1{font:700 clamp(30px,3vw,43px)/1.1 var(--display);letter-spacing:-.04em;margin:0 0 8px}
+.camera-first .scan-profile-quick{display:flex;align-items:center;justify-content:flex-start;gap:9px;border:0;background:transparent;padding:0;margin:0 0 13px;min-height:44px;font-size:13px}
+.scan-profile-icon{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;border-radius:50%;background:var(--peach);color:var(--forest)}
+.scan-profile-copy{display:flex;gap:2px;flex:1;min-width:0;flex-direction:column;line-height:1.2}
+.scan-profile-copy small{display:block;font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.camera-first .scan-profile-copy strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.camera-first .scan-profile-quick .text-link{flex:none;padding:8px 0 8px 8px;min-height:44px;font-size:13px}
+.camera-first .task-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0}
+.camera-first .task-tab{display:flex;flex-direction:column;gap:4px;padding:8px 4px;min-height:60px;justify-content:center;align-items:center;border:0;background:#EFE6DB;color:var(--muted);border-radius:14px;font-size:12px;line-height:1.1}
+.camera-first .task-tab .icon{display:inline-block;width:22px;height:22px;color:currentColor}
+.camera-first .task-tab.active{background:var(--forest);color:white}
+.camera-first .task-body{grid-template-columns:minmax(0,640px);gap:18px}
+.camera-first .scanner-panel{padding:0;border:0;background:transparent;box-shadow:none;border-radius:0;min-width:0}
+.camera-first .capture-guide{display:grid;justify-items:center;align-content:center;gap:10px;min-height:228px;padding:24px 12px 17px;width:100%;color:#FDF5EE;background:radial-gradient(ellipse at 50% 0%,#4E3A32 0%,#302823 76%);border-radius:20px}
+.capture-guide-frame{width:min(72%,285px);height:124px;position:relative;display:grid;place-items:center}
+.guide-corner{position:absolute;width:28px;height:28px;border:2px solid #EEAF94;border-radius:7px}
+.guide-tl{top:0;left:0;border-right:0;border-bottom:0;border-bottom-left-radius:0;border-top-right-radius:0}
+.guide-tr{top:0;right:0;border-left:0;border-bottom:0;border-bottom-right-radius:0;border-top-left-radius:0}
+.guide-bl{bottom:0;left:0;border-right:0;border-top:0;border-top-left-radius:0;border-bottom-right-radius:0}
+.guide-br{bottom:0;right:0;border-left:0;border-top:0;border-top-right-radius:0;border-bottom-left-radius:0}
+.guide-barcode{width:79%;height:72%;border-radius:7px;padding:10px;background:#F7EFE8;position:relative}
+.guide-barcode::after{content:"";position:absolute;inset:12px;background:repeating-linear-gradient(90deg,#302823 0 3px,transparent 3px 5px,#302823 5px 7px,transparent 7px 11px,#302823 11px 15px,transparent 15px 19px,#302823 19px 20px,transparent 20px 25px)}
+.guide-scan-line{position:absolute;left:0;right:0;height:2px;top:50%;background:#EEAF94;box-shadow:0 0 12px #EEAF9460}
+.guide-subject{width:74px;height:74px;border:1px solid #FCE2D540;border-radius:23px;background:#FCE2D514;display:grid;place-items:center;color:#FCE2D5}
+.guide-subject .icon{transform:scale(1.8)}
+.capture-guide p{margin:0;text-align:center;font-size:13px;line-height:1.35;color:#F8E9DF}
+.camera-first .barcode-stage,.camera-first .capture-card{display:flex;flex-direction:column;gap:10px;align-items:stretch;background:transparent;padding:0;margin:0}
+.camera-first .capture-content{display:flex;flex-direction:column;gap:5px;margin:0}
+.camera-first .capture-primary{border:0;min-height:50px;border-radius:14px;font-size:16px;font-weight:700;background:var(--forest);color:white;padding:10px 12px;width:100%;text-align:center}
+.camera-first .capture-primary:hover{background:var(--forest);filter:brightness(.94)}
+.camera-first .capture-upload{color:var(--forest);background:transparent;border:0;width:auto;min-height:44px;padding:7px 8px;font-size:13px;border-radius:10px;align-self:center;box-shadow:none}
+.camera-first .capture-upload:hover{background:var(--peach)}
+.camera-first .barcode-alternatives{display:grid;grid-template-columns:1fr 1fr;align-items:start;justify-items:center;gap:4px 10px;margin:3px 0 0}
+.camera-first .barcode-alternatives #barcode-edit{width:auto;margin:0;padding:0;border:0;min-width:0;background:transparent}
+.camera-first .barcode-alternatives #barcode-edit summary{display:flex;align-items:center;justify-content:center;min-height:44px;color:var(--forest);font-size:13px;padding:7px 6px;text-align:center}
+.camera-first .barcode-alternatives #barcode-edit summary::before{content:"▦";font-size:20px;line-height:1;margin-right:7px}
+.camera-first .barcode-alternatives:has(#barcode-edit[open]) #barcode-edit{grid-column:1/-1;width:100%}
+.camera-first #barcode-edit[open] form{margin-top:0}
+.camera-first .barcode-entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.camera-first .barcode-entry .field{margin:0}
+.camera-first .label-settings,.camera-first .label-edit:not(#barcode-edit),.camera-first .menu-manual{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;margin:0;padding:0}
+.camera-first .label-settings summary,.camera-first .label-edit:not(#barcode-edit) summary,.camera-first .menu-manual summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--forest);padding:10px 0;min-height:42px;align-content:center}
+.camera-first .label-settings[open],.camera-first .label-edit[open]:not(#barcode-edit),.camera-first .menu-manual[open]{padding-bottom:13px}
+.camera-first .scan-privacy{font-size:11px;line-height:1.35;margin:0;color:var(--muted);gap:6px;align-items:center}
+.camera-first .scan-privacy .icon{width:18px;height:18px;transform:scale(.8);margin:0}
+.camera-first .scanner-foot{font-size:11px;font-weight:400;margin:8px 0 0;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;line-height:1.45}
+.camera-first .scanner-foot>span{max-width:none;flex:1 1 190px}
+.camera-first .scan-examples{font-size:11px;color:var(--forest)}
+.camera-first .scan-examples summary{cursor:pointer;min-height:32px;align-content:center}
+.camera-first .scan-examples button{padding:8px 0;font-size:12px}
+.camera-first .scan-link-context{margin:0 0 10px;background:var(--peach);border-radius:12px;padding:10px 12px;font-size:13px}
+.camera-first #previewArea:empty{display:none}
+.camera-first #previewArea:not(:empty){margin:0}
+.camera-first .scan-capture:has(#previewArea:not(:empty)) .capture-guide{display:none}
+.camera-first #previewArea .preview{display:block;max-height:300px;max-width:100%;width:auto;margin:auto;object-fit:contain;border-radius:16px}
+.camera-first .dining-source-switch{gap:6px;margin:0 0 10px}
+.camera-first .dining-source{justify-content:center;background:#EFE6DB;border-radius:12px;border:0;min-height:44px;padding:9px 8px;gap:7px}
+.camera-first .dining-source.active{background:var(--peach);box-shadow:inset 0 0 0 1px var(--forest)}
+.camera-first .dining-source strong{font-size:13px}
+.camera-first .dining-find{background:transparent;border:0;padding:3px 0 0;margin:0}
+.camera-first .dining-find .field{margin-bottom:10px}
+.camera-first .dining-find>.hint{margin:8px 0 0;font-size:12px}
+.camera-first .scan-table-intro{border:0;background:transparent;border-bottom:1px solid var(--line);border-radius:0;min-height:44px;margin:0;padding:6px 0;display:flex;gap:6px 12px;align-items:center;justify-content:space-between;font-size:12px;color:var(--muted)}
+.camera-first .scan-table-intro .text-link{font-size:12px;padding:8px 0;flex-shrink:0}
+.camera-first .feature-context,.camera-first .table-setup{margin-bottom:12px;padding:13px}
+.camera-first .processing-card,.camera-first .label-processing{margin:8px 0}
+@media(min-width:901px){
+ .camera-first:has(#result:not(:empty)) .scan-header{max-width:none}
+ .camera-first:has(#result:not(:empty)) .scan-header .task-tabs{max-width:640px}
+ .camera-first .task-body:has(.result:not(:empty)){grid-template-columns:minmax(0,1fr) minmax(0,1.32fr);align-items:start;gap:24px}
+}
+@media(max-width:900px){
+ .camera-first .task-body:has(.result:not(:empty)){grid-template-columns:minmax(0,640px)}
+}
+@media(max-width:800px){
+ .camera-first .scan-header{margin-bottom:11px}
+ .camera-first .task-title h1{font-size:clamp(28px,7.2vw,34px);margin-bottom:5px}
+ .camera-first .scan-profile-quick{margin-bottom:9px}
+ .camera-first .task-tab{min-height:55px;font-size:11px;gap:4px}
+ .camera-first .capture-guide{min-height:168px;padding:16px 10px 12px;gap:7px;border-radius:18px}
+ .camera-first .capture-guide-frame{height:98px;width:min(76%,260px)}
+ .camera-first .capture-guide p{font-size:12px}
+ .camera-first .capture-primary{font-size:15px;min-height:48px}
+ .camera-first .barcode-stage,.camera-first .capture-card{gap:8px}
+ .camera-first .scan-privacy{font-size:11px}
+ .camera-first #previewArea .preview{max-height:220px}
+ .camera-first[data-scan-kind="menu"] .capture-guide{min-height:140px}
+ .camera-first[data-scan-kind="menu"] .capture-guide-frame{height:82px}
+ .camera-first .scanner-foot{display:flex;flex-direction:row;align-items:center}
+}
+@media(max-width:365px),(max-height:690px) and (max-width:800px){
+ .camera-first .scan-header{margin-bottom:7px}
+ .camera-first .task-title h1{font-size:28px}
+ .camera-first .task-tab{min-height:51px}
+ .camera-first .capture-guide{min-height:132px;padding:10px 8px;gap:5px}
+ .camera-first .capture-guide-frame{height:76px}
+ .camera-first .guide-subject{width:55px;height:55px;border-radius:15px}
+ .camera-first[data-scan-kind="menu"] .capture-guide{min-height:110px}
+ .camera-first[data-scan-kind="menu"] .capture-guide-frame{height:61px}
+ .camera-first .barcode-entry{grid-template-columns:1fr}
+}

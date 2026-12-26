@@ -64,6 +64,7 @@ try:
   page.locator('#barcode-edit summary').click();page.locator('#barcode').fill('3017620422004');page.get_by_role('button',name='Look up product').click()
   page.get_by_role('heading',name='Check the barcode digits').wait_for()
   print('PASS invalid barcode checksum rejected',flush=True)
+  page.locator('.scan-examples summary').click()
   page.get_by_role('button',name='Decode sample barcode photo').click()
   page.get_by_role('heading',name='Nutella',exact=True).wait_for(timeout=35000)
   assert 'Photo decoded' in page.locator('#result').inner_text()

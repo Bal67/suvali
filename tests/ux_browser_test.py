@@ -28,7 +28,9 @@ try:
             page.locator('.home-grid').wait_for()
             assert page.locator('.culinary-tile').count()==4
             page.locator('.hero-action').click()
-            assert page.locator('.choose-card').count()==4
+            assert page.locator('#scanner').is_visible()
+            assert page.locator('.task-tab').count()==4
+            assert page.locator('[data-action=camera]').is_visible()
             nav_home=page.locator('.mobile-nav' if mobile else '#navigation')
             nav_home.locator('[data-page=scan]').click()
             view=page.locator('[data-mode=barcode]').bounding_box()
@@ -42,6 +44,8 @@ try:
             for method in ['photo','label','menu','barcode']:
                 page.locator('[data-mode='+method+']').click()
                 assert page.locator('[data-mode='+method+']').get_attribute('aria-pressed')=='true'
+                action=page.locator('.capture-primary').first.bounding_box()
+                assert action['y']+action['height']<=height-nav_height+2,(width,method,action,nav_height)
                 assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'), (width,method)
             # Profile access and selection; history is opt-in/out via existing settings.
             nav=page.locator('.mobile-nav' if mobile else '#navigation')
