@@ -47,25 +47,24 @@ test('Table Mode handles advisory, unknown, custom terms, menu caps, and diner c
  assert.equal(compareTableMenu(Array.from({length:45},(_,i)=>'Dish '+i).join('\n'),Array.from({length:10},(_,i)=>({id:''+i,name:'Person '+i,allergies:['Milk']}))).people.length,8);
  assert.equal(compareTableMenu(Array.from({length:45},(_,i)=>'Dish '+i).join('\n'),[]).truncated,true);
 });
-test('UI renders source-labelled differences and group evidence without profile writes or network calls',async()=>{
+test('UI retains package evidence, removes standalone features, and preserves individual menu checking',async()=>{
  const src=readFileSync('dist/app.js','utf8'),temp=mkdtempSync(join(tmpdir(),'suvali-evidence-')),file=join(temp,'view.mjs');
  writeFileSync(file,src.slice(0,src.indexOf('document.addEventListener("click"')).replace(/from '\.\/(.*?)'/g,(_,name)=>'from '+JSON.stringify(pathToFileURL(join(resolve('dist'),name.split('?')[0])).href))+
- '\nexport {analyzeLabel,analyzeMenu,scanForm,homeView,tableControls,tableResult,privateReset}; export function link(db){profile={selected:["Milk","Peanut"],custom:[],rememberHistory:false};page="scan";home=false;mode="label";evidenceLink=db;}export function setTable(){resetMedia();page="scan";home=false;mode="menu";profile={selected:["Milk"],custom:[],rememberHistory:true};tableMode=true;tableSelected=new Set(["guest","guest:1"]);tableGuests=[{id:"guest:1",name:"<script>alert(1)</script>",allergies:["Peanut"]}];}export function groupState(){return {tableMode,selected:tableSelected.size,guests:tableGuests.length,history:history.length,evidenceLink}}');
+ '\nexport {analyzeLabel,analyzeMenu,scanForm,homeView,chooseView,privateReset}; export function link(db){profile={selected:["Milk","Peanut"],custom:[],rememberHistory:false};page="scan";home=false;mode="label";evidenceLink=db;}export function setMenu(){resetMedia();page="scan";home=false;mode="menu";profile={selected:["Milk"],custom:[],rememberHistory:false};}export function groupState(){return {history:history.length,evidenceLink}}');
  const result={innerHTML:'',replaceChildren(){this.innerHTML=''},scrollIntoView(){}};
  globalThis.document={querySelector(id){return id==='#result'?result:null},querySelectorAll(){return []},addEventListener(){}};
  globalThis.localStorage={getItem(){return null},setItem(){throw Error('Group write prohibited')}};
  const oldFetch=globalThis.fetch;globalThis.fetch=async()=>{throw Error('Unexpected network call')};
  try{
   const mod=await import(pathToFileURL(file));
-  assert.match(mod.homeView(),/Evidence Check/);assert.match(mod.homeView(),/Table Mode/);
+  assert.doesNotMatch(mod.homeView(),/Evidence Check|Table Mode/);assert.doesNotMatch(mod.chooseView(),/Evidence Check|Table Mode|demo-evidence|demo-table/);
   mod.link(product('Barcode','Ingredients: sugar.'));
   assert.match(mod.scanForm(),/this exact package/);assert.doesNotMatch(mod.scanForm(),/Read sample label photo/);
   mod.analyzeLabel('Ingredients: sugar, milk. May contain peanut.');
   assert.match(result.innerHTML,/2 selected allergen signals differ/);assert.match(result.innerHTML,/Product database/);assert.match(result.innerHTML,/Package text/);
-  mod.setTable();assert.match(mod.tableControls(),/2 of 8 diners selected/);
+  mod.setMenu();assert.doesNotMatch(mod.scanForm(),/Table Mode|table-controls/);
   mod.analyzeMenu('Soup — milk\nSatay — peanut sauce');
-  assert.match(result.innerHTML,/Table Mode · 2 diners/);assert.match(result.innerHTML,/&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
-  assert.doesNotMatch(result.innerHTML,/<script>/);assert.match(result.innerHTML,/saved to anyone/);assert.equal(mod.groupState().history,0);
-  mod.privateReset();assert.deepEqual(mod.groupState(),{tableMode:false,selected:0,guests:0,history:0,evidenceLink:null});
+  assert.match(result.innerHTML,/Milk/);assert.match(result.innerHTML,/Ask the kitchen/);assert.doesNotMatch(result.innerHTML,/Table Mode|table-from-result|Compare for the whole table/);assert.equal(mod.groupState().history,0);
+  mod.privateReset();assert.deepEqual(mod.groupState(),{history:0,evidenceLink:null});
  }finally{globalThis.fetch=oldFetch;delete globalThis.document;delete globalThis.localStorage;rmSync(temp,{force:true,recursive:true})}
 });

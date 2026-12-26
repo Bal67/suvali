@@ -599,7 +599,7 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
  .culinary-task #previewArea .preview{max-height:210px}
 }
 
-/* Evidence Check and Table Mode — inherit the existing Suvali palette. */
+/* Package evidence styling. */
 .feature-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:20px 0}
 .feature-link{display:flex;align-items:center;gap:14px;text-align:left;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:16px;min-width:0;width:100%;cursor:pointer}
 .feature-link:hover{border-color:var(--forest);background:var(--leaf)}
@@ -857,7 +857,7 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
 .preview-evidence b{font-size:12px;color:var(--ink)}
 .preview-evidence span{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
 .instant-preview>.text-link{text-align:left;padding:4px 0;min-height:34px}
-.demo-actions{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;border-top:1px solid var(--line);padding-top:14px}
+.demo-actions{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;border-top:1px solid var(--line);padding-top:14px}
 .demo-actions button{background:var(--surface);color:var(--forest);border:1px solid var(--line);border-radius:12px;display:flex;justify-content:center;align-items:center;gap:7px;font-size:13px;min-height:44px;padding:8px;line-height:1.25}
 .demo-actions button:hover{background:var(--peach)}
 .home-jobs .section-head{margin-bottom:11px}

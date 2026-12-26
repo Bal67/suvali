@@ -46,6 +46,6 @@ test('scanner flow renders automatic label analysis, focused evidence, optional 
   globalThis.fetch=async()=>({status:404,ok:false,json:async()=>({})});
   await mod.barcode('3017620422003');assert.match(fields['#result'].innerHTML,/Product not found/);assert.match(fields['#result'].innerHTML,/Scan ingredient label/);
   globalThis.fetch=async()=>({status:200,ok:true,json:async()=>({status:1,product:{code:'3017620422003',product_name:'Test product',brands:'Test brand',ingredients_text:'milk, cocoa',traces_tags:['en:peanuts']}})});
-  await mod.barcode('3017620422003');assert.match(fields['#result'].innerHTML,/Ingredient match found/);assert.match(fields['#result'].innerHTML,/Test brand/);assert.match(fields['#result'].innerHTML,/Scan the actual ingredient label/);
+  await mod.barcode('3017620422003');assert.match(fields['#result'].innerHTML,/Ingredient match found/);assert.match(fields['#result'].innerHTML,/Test brand/);assert.doesNotMatch(fields['#result'].innerHTML,/Evidence Check|Scan the actual ingredient label/);
  }finally{globalThis.fetch=originalFetch;delete globalThis.document;delete globalThis.localStorage;rmSync(temp,{recursive:true,force:true})}
 });

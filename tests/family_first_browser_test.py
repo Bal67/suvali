@@ -33,15 +33,12 @@ try:
    page.get_by_text("Do not eat — Milk listed",exact=True).wait_for()
    assert page.evaluate("localStorage.getItem('allerlens-history')")==None
    page.locator('.brand').click()
-   page.locator('.demo-actions [data-action="demo-table"]').click()
-   page.get_by_role("heading",name="Table Mode · 3 diners").wait_for()
-   assert page.locator(".table-person-summary").count()==3
-   assert page.locator(".table-dish").count()==4
-   page.screenshot(path=f"/tmp/allerwise-table-{w}.png",full_page=True)
-   page.get_by_role("button",name="Clear",exact=True).click()
-   page.get_by_role("heading",name="Table Mode · 0 diners").wait_for()
-   page.get_by_role("button",name="Select everyone",exact=True).click()
-   page.get_by_role("heading",name="Table Mode · 3 diners").wait_for()
+   assert page.locator('.demo-actions button').count()==2
+   assert page.get_by_text("Table Mode",exact=False).count()==0
+   assert page.get_by_text("Evidence Check",exact=False).count()==0
+   page.locator('.demo-actions [data-action="guided-menu"]').click()
+   page.get_by_text("Ask the kitchen",exact=True).first.wait_for()
+   assert page.locator('.menu-item').count()==4
    assert page.evaluate("localStorage.getItem('allerlens-history')")==None
    page.locator('.brand').click()
    page.locator('[data-action="use-demo-profile"]').click()
@@ -55,9 +52,8 @@ try:
    page.get_by_role('button',name='Save menu on this device').click()
    stored=page.evaluate("JSON.parse(localStorage.getItem('allerlens-saved-menus'))")
    assert len(stored)==1 and 'profile' not in stored[0] and 'matches' not in stored[0]
-   page.get_by_role('button',name='Compare for the whole table →').click()
-   page.get_by_role('heading',name='Table Mode · 1 diner').wait_for()
-   assert page.get_by_text('Start the conversation here',exact=True).is_visible()
+   assert page.get_by_role('button',name='Compare for the whole table →').count()==0
+   assert page.get_by_text('Ask the kitchen',exact=True).first.is_visible()
    page.locator('.brand').click()
    page.get_by_role('button',name='Saved menus (1)').click()
    page.get_by_role('button',name='Recheck menu').click()
@@ -76,7 +72,7 @@ try:
    assert 'Saved menu snapshot' in page.locator('#result').inner_text()
    assert not errors,errors
    assert not external,external
-   print(f"PASS {w}px: fresh demo, profiles, group comparison, saved menus, offline reopen, no external requests or JS errors",flush=True)
+   print(f"PASS {w}px: fresh demo, profiles, individual menu comparison, saved menus, offline reopen, no external requests or JS errors",flush=True)
    ctx.close()
   browser.close()
 finally: server.terminate()
