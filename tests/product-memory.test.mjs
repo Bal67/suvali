@@ -25,7 +25,7 @@ test('international GTIN normalization, no guesses, only complete label evidence
 test('additive DB: private label RLS, append-only, duplicates, quota, delete, reviewed-only catalog',async()=>{
  const db=new PGlite();
  try{
- await db.exec(`create role anon; create role authenticated; create schema auth; create table auth."user"(id text primary key);
+ await db.exec(`create role anon; create role authenticated; create schema auth; create table auth."user"(id text primary key, "emailVerified" boolean not null default true);
  insert into auth."user" values ('alice'),('bob');
  create function auth.uid() returns text language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')$$;
  grant usage on schema auth to authenticated,anon; grant execute on function auth.uid() to authenticated,anon;`);
@@ -65,13 +65,13 @@ test('signed-in scanner saves label evidence and recalls under active allergies 
  const {tmpdir}=await import('node:os'),{join,resolve}=await import('node:path'),{pathToFileURL}=await import('node:url');
  const temp=mkdtempSync(join(tmpdir(),'suvali-memory-view-')),file=join(temp,'view.mjs');
  const src=readFileSync('dist/app.js','utf8').split('document.addEventListener("click"')[0].replace(/from '\.\/(.*?)'/g,(_,name)=>'from '+JSON.stringify(pathToFileURL(join(resolve('dist'),name.split('?')[0])).href));
- writeFileSync(file,src+'\nexport {barcode,runLabelScan,saveProductResult,recallProduct,productMemoryView,refreshProductMemory,forgetProductLabel,analyzeLabel,productMemoryAction,memoryEvidencePanel};export function setup(s,m="barcode"){store=s;Object.assign(cloud,{status:"signedIn",user:{id:"alice"},activeId:"self",busy:false,available:true});profile={selected:["Soy"],custom:[],rememberHistory:false};page="scan";mode=m;home=false;photoURL="blob:example";last=null;productRecall=null;}export function getLast(){return last;}export function setLink(r){evidenceLink=r;rememberLinked=true;mode="label";photoURL="blob:example";}export function waitWrites(){return pendingWrites;}');
+ writeFileSync(file,src+'\nexport {barcode,runLabelScan,saveProductResult,recallProduct,productMemoryView,refreshProductMemory,forgetProductLabel,analyzeLabel,productMemoryAction,memoryEvidencePanel,shareScannedLabel,shareSavedLabel,withdrawSharedLabel};export function setup(s,m="barcode"){store=s;Object.assign(cloud,{status:"signedIn",user:{id:"alice"},activeId:"self",busy:false,available:true});profile={selected:["Soy"],custom:[],rememberHistory:false};page="scan";mode=m;home=false;photoURL="blob:example";last=null;productRecall=null;}export function getLast(){return last;}export function setLink(r){evidenceLink=r;rememberLinked=true;mode="label";photoURL="blob:example";}export function waitWrites(){return pendingWrites;}');
  const fields={};
  for(const id of ['aiStatus','ingredients','result','barcode','ocr-language','label-cloud-fallback','product-memory-status','toast'])fields['#'+id]={value:'',textContent:'',innerHTML:'',checked:true,replaceChildren(){this.innerHTML=''},scrollIntoView(){},classList:{add(){},remove(){}}};
  globalThis.document={addEventListener(){},querySelector(id){return fields[id]||null}};
  const originalFetch=globalThis.fetch;
- const rows=[],code='036000291452';
- const memoryStore={productLabels:async()=>rows,catalogLabels:async()=>[],rememberProduct:async(value)=>{assert.equal('profile' in value,false);let row=rows.find(x=>x.label_text===value.label_text);if(row)return {row,duplicate:true};row={...value,id:'test-'+rows.length,captured_at:'2026-12-24T12:00:00Z'};rows.push(row);return {row,duplicate:false}},forgetProduct:async(id)=>{rows.splice(rows.findIndex(r=>r.id===id),1);return{id}}};
+ const rows=[],contributions=[];let community=null;const code='036000291452';
+ const memoryStore={productLabels:async()=>rows,catalogLabels:async()=>[],communityProduct:async()=>community,contributions:async()=>contributions,contributeProduct:async id=>{const row={label_id:id,expires_at:new Date(Date.now()+86400000).toISOString()};contributions.push(row);return {row,duplicate:false}},withdrawContribution:async id=>{contributions.splice(contributions.findIndex(x=>x.label_id===id),1);return{id}},rememberProduct:async(value)=>{assert.equal('profile' in value,false);let row=rows.find(x=>x.label_text===value.label_text);if(row)return {row,duplicate:true};row={...value,id:'test-'+rows.length,captured_at:new Date().toISOString()};rows.push(row);return {row,duplicate:false}},forgetProduct:async(id)=>{rows.splice(rows.findIndex(r=>r.id===id),1);return{id}}};
  try{
   const mod=await import(pathToFileURL(file));mod.setup(memoryStore);
   globalThis.fetch=async()=>({status:200,ok:true,json:async()=>({status:1,product:{code,product_name:'Test wafer',ingredients_text:''}})});
@@ -79,11 +79,21 @@ test('signed-in scanner saves label evidence and recalls under active allergies 
   mod.setLink(mod.getLast());await mod.runLabelScan({local:async()=>({text:'Ingredients: wheat, soy lecithin. May contain peanuts.',confidence:99}),fallback:async()=>{throw Error('Unexpected paid request')},enabled:()=>true});
   await mod.waitWrites();assert.equal(rows.length,1);assert.equal(rows[0].gtin,'00036000291452');assert.match(fields['#result'].innerHTML,/Do not eat — Soy listed/);
   await mod.saveProductResult(mod.getLast());assert.equal(rows.length,1);
+  assert.equal(contributions.length,0,'private save must not automatically share');
+  assert.match(fields['#result'].innerHTML,/Contribute label to Suvali/);
+  globalThis.confirm=()=>false;await mod.shareScannedLabel(mod.getLast());assert.equal(contributions.length,0);
+  globalThis.confirm=()=>true;await mod.shareScannedLabel(mod.getLast());assert.equal(contributions.length,1);
   mod.setup(memoryStore);await mod.barcode(code);
   assert.match(fields['#result'].innerHTML,/Previously listed: Soy/);assert.match(fields['#result'].innerHTML,/Earlier package evidence · not a current verification/);assert.match(fields['#result'].innerHTML,/Insufficient evidence/);
   assert.equal(mod.getLast().matches.length,0,'previous evidence must not be presented as current barcode evidence');
+  community={gtin:'00036000291452',state:'pending',report_count:1};
+  await mod.barcode(code);assert.match(fields['#result'].innerHTML,/Community label awaiting confirmation/);
+  community={gtin:'00036000291452',state:'corroborated',report_count:2,label_text:'Ingredients: soy lecithin.',last_observed_on:new Date().toISOString()};
+  await mod.barcode(code);assert.match(fields['#result'].innerHTML,/Community-corroborated label/);assert.match(fields['#result'].innerHTML,/Previously listed: Soy/);assert.equal(mod.getLast().matches.length,0);
+  community={gtin:'00036000291452',state:'conflict',report_count:3};
+  await mod.barcode(code);assert.match(fields['#result'].innerHTML,/Community labels disagree/);
   await mod.refreshProductMemory();assert.match(mod.productMemoryView(),/1 of 100 saved label readings/);
   assert.match(mod.productMemoryView(),/data-action="forget-product-label"/);
-  globalThis.confirm=()=>true;await mod.forgetProductLabel('test-0');assert.equal(rows.length,0);
+  assert.match(mod.productMemoryView(),/Withdraw contribution/);await mod.withdrawSharedLabel("test-0");assert.equal(contributions.length,0);assert.match(mod.productMemoryView(),/Contribute label/);globalThis.confirm=()=>true;await mod.forgetProductLabel('test-0');assert.equal(rows.length,0);
  }finally{globalThis.fetch=originalFetch;delete globalThis.document;delete globalThis.confirm;rmSync(temp,{recursive:true,force:true})}
 });

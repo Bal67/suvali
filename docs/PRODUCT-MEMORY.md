@@ -16,7 +16,15 @@ UPC-A, EAN-8, EAN-13 and GTIN-14 are checksum-validated, then normalized to 14 d
 
 The private `suvali_product_labels` table stores the GTIN, product name (or code fallback), extracted ingredient and advisory text, language, reading source and timestamp. RLS restricts reads, inserts and deletes to the authenticated owner. The same account can reuse observations across family profiles; distinct accounts cannot see each other's saved readings. Duplicate identical readings do not consume additional slots. There are at most 100 readings per account, four per exact code and 6,000 bytes per label. No images or allergy settings are written to this table.
 
-The separate `suvali_product_catalog` table is prepared for eventually publishing independently reviewed, nonpersonal product evidence. Clients have read-only access to published rows. This release does not anonymously submit or automatically publish user labels. A future contributor consent, moderation and review process is required before sharing. This prevents one incorrect or malicious entry from becoming everybody's ingredient record.
+The separate `suvali_product_catalog` table is prepared for eventually publishing independently reviewed, nonpersonal product evidence. Clients have read-only access to published rows. This catalog remains separate from the opt-in community catalog. Manufacturer or administrator review is not implied by community corroboration.
+
+## Shared catalog
+
+- After linking a recent optical label and barcode, signed-in users may choose **Contribute label to Suvali** (or contribute later in Product memory). Compare the complete transcription and advisory statements with the exact package before consenting. Existing private readings are never shared automatically.
+- One report exposes only a pending status, not text. Two distinct email-verified accounts with matching normalized ingredient and advisory text and language make the record community-corroborated. Conflicting active reports suppress the shared text rather than picking a majority. This is not independent manufacturer or laboratory verification; accounts and OCR may still be wrong.
+- Barcode scans, including signed-out scans, show earlier community evidence and locally compare the active allergy profile. No names, photos, profile data, user IDs, or private unshared labels are exposed by the aggregate RPC.
+- Each verified account can contribute one active report per exact GTIN; 30 per account, 20 per GTIN, 5,000 total, with a 90-day observation lifetime. Withdraw a contribution or delete the private source label to remove it; withdrawn and expired contributions stop counting immediately. The next submission clears expired metadata.
+- The additive migration `20261225150000_community_product_catalog.sql` uses the same database, contains no new external service, and provides no inference calls. The aggregate is intentionally narrow, read-only, and exact-GTIN only.
 
 ## Safety
 

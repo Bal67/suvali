@@ -103,4 +103,4 @@ Swipe left on a mobile history entry to reveal Delete, or use the desktop action
 
 ### Product memory
 
-Suvali can remember ingredient and allergen-advisory readings from real label scans linked to an exact barcode. Account-wide private memory is kept separate from allergy profiles and scan history, and earlier evidence is never a current safety verification. A separate reviewed catalog schema supports future shared product evidence without automatically publishing user submissions. See [Product memory](docs/PRODUCT-MEMORY.md).
+Suvali can remember ingredient and allergen-advisory readings from real label scans linked to an exact barcode. Account-wide private memory is kept separate from allergy profiles and scan history, and earlier evidence is never a current safety verification. Opt-in community contributions make matching recent label readings available to other barcode scanners after two distinct verified accounts corroborate the text; conflicts suppress shared text. A separate reviewed catalog is reserved for authoritative review. See [Product memory](docs/PRODUCT-MEMORY.md).

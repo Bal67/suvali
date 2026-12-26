@@ -2,7 +2,7 @@
 // enforces ownership independently of the UI. Never store cloud health data in localStorage.
 import {cloudConfig} from './cloud-config.js';
 import {preferencesOf} from './profile-prefs.js';
-import {normalizedGTIN,MEMORY_FIELDS,CATALOG_FIELDS,MEMORY_LIMIT,VERSION_LIMIT,sameObservation} from './product-memory.js';
+import {normalizedGTIN,MEMORY_FIELDS,CATALOG_FIELDS,MEMORY_LIMIT,VERSION_LIMIT,sameObservation,COMMUNITY_LIMIT,COMMUNITY_FIELDS,communityEvidence} from './product-memory.js';
 export async function connectCloud(){
   if(!cloudConfig.url||!cloudConfig.key)return null;
   const {createClient}=await import('./vendor/cloud-sdk.mjs');
@@ -39,6 +39,20 @@ export function cloudStore(client){
       const gtin=normalizedGTIN(code);if(!gtin)return [];
       return checked(await client.from('suvali_product_catalog').select(CATALOG_FIELDS).eq('gtin',gtin).order('reviewed_at',{ascending:false}).limit(VERSION_LIMIT))||[];
     },
+    async communityProduct(code){
+      const gtin=normalizedGTIN(code);if(!gtin)return null;
+      return communityEvidence(checked(await client.rpc('suvali_community_product',{p_gtin:gtin})),gtin);
+    },
+    async contributions(){
+      return checked(await client.from('suvali_community_contributions').select(COMMUNITY_FIELDS).order('contributed_at',{ascending:false}).limit(COMMUNITY_LIMIT))||[];
+    },
+    async contributeProduct(labelId){
+      const existing=(await this.contributions()).find(r=>r.label_id===labelId);
+      if(existing)return {row:existing,duplicate:true};
+      try{return {row:checked(await client.from('suvali_community_contributions').insert({label_id:labelId}).select(COMMUNITY_FIELDS).single()),duplicate:false}}
+      catch(e){if(e.code==='WRITE_CONFLICT'||e.code==='23505'){const retry=(await this.contributions()).find(r=>r.label_id===labelId);if(retry)return {row:retry,duplicate:true}}throw e}
+    },
+    async withdrawContribution(labelId){return checked(await client.from('suvali_community_contributions').delete().eq('label_id',labelId).select('label_id').single())},
     async rememberProduct(observation){
       const existing=await this.productLabels(observation.gtin);
       const duplicate=existing.find(r=>sameObservation(r,observation));if(duplicate)return {row:duplicate,duplicate:true};

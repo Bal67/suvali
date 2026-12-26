@@ -13,7 +13,7 @@ import {analyzeNova,novaEnabled,lookupRestaurant} from './nova-ai.js';
 import {placesEnabled,mountRestaurantSuggestions} from './places.js';
 import {investigateNovaDish} from './nova-evidence.js';
 import {assessMenu,MENU_STATES,restaurantQuery,publicMenuURL,importPublicMenu,BASE_QUESTIONS,normalizeLookup,citationURL} from './dining.js?v=179';
-import {normalizedGTIN,labelObservation,memoryFindings,evidenceConflict,MEMORY_LIMIT} from './product-memory.js';
+import {normalizedGTIN,labelObservation,memoryFindings,evidenceConflict,MEMORY_LIMIT,canContributeLabel} from './product-memory.js';
 import {registerIngredients} from './ingredient-register.js';
 import {assessPackagedScan,historyAssessment,isPackaged,listedAllergens,canonicalAllergies} from './packaged-assessment.js';
 import {compareProductEvidence,EVIDENCE_STATES} from './evidence-check.js';
@@ -28,7 +28,7 @@ let history=read("allerlens-history",[]);
 let novaCandidates=[],selectedNova=null;
 let menuSource="camera", groundedMenu=null, disposePlaces=()=>{};
 let page="scan",mode="barcode",home=true,last=null,photoURL=null,scanRequest=0,stream=null,cameraTimer=null,cameraSession=0,aiRequest=0,mediaExample=false,ocrTextFromPhoto=false;
-let pendingProductLabel=null,rememberLinked=false,productRecall=null,productSavePending=false,productMemoryRows=[],productMemoryStatus="",memoryLoading=false;
+let pendingProductLabel=null,rememberLinked=false,productRecall=null,productSavePending=false,productMemoryRows=[],productMemoryStatus="",memoryLoading=false,productContributions=null,productSharePending=false;
 let pendingDelete=null,historyGesture=null,swipeClickUntil=0;
 let evidenceLink=null,tableMode=false,tableDemo=false,tableSelected=new Set(),tableGuests=[],tableGuestSeq=0;
 const DEMO_PROFILE=["Peanut","Milk","Crustacean shellfish","Sesame"];
@@ -48,7 +48,7 @@ let client=null,store=null,epoch=0,pendingWrites=Promise.resolve(),profileWriteP
 const emptyProfile=()=>({selected:[],custom:[],rememberHistory:false});
 const activeRow=()=>cloud.profiles.find(p=>p.id===cloud.activeId);
 const callbackURL=(kind="verification")=>accountCallback(location.href,kind);
-function privateReset(){productMemoryRows=[];productMemoryStatus="";memoryLoading=false;productSavePending=false;resetTable();epoch++;profileWritePending=false;resetMedia();last=null;home=true;history=[];profile=emptyProfile();document.querySelector("#result")?.replaceChildren()}
+function privateReset(){productContributions=null;productSharePending=false;productMemoryRows=[];productMemoryStatus="";memoryLoading=false;productSavePending=false;resetTable();epoch++;profileWritePending=false;resetMedia();last=null;home=true;history=[];profile=emptyProfile();document.querySelector("#result")?.replaceChildren()}
 function guest(message=""){privateReset();cloud.user=null;cloud.profiles=[];cloud.activeId=null;cloud.status="guest";cloud.busy=false;cloud.message=message;cloud.authMode="signin";profile=read("allerlens-profile",{selected:[],custom:[],rememberHistory:true});history=read("allerlens-history",[]);}
 
 function availableCloud(){return cloud.status==="signedIn"&&!!cloud.activeId&&!cloud.busy}
@@ -437,12 +437,13 @@ function reportText(r){return ["Suvali evidence report — NOT a safety determin
 
 function productMemoryAction(r){
  if(r.demo||!["Barcode","Label"].includes(r.kind))return "";
- if(!availableCloud())return cloud.available?'<aside class="product-memory-action"><h3>Remember this product</h3><p>Sign in to save barcode-linked label readings privately and recall them on another device.</p><button class="secondary" data-page="account">Sign in</button></aside>':"";
+ if(!availableCloud())return cloud.available?'<aside class="product-memory-action"><h3>Remember this product</h3><p>Sign in to save barcode-linked labels and optionally help build the shared product catalog.</p><button class="secondary" data-page="account">Sign in</button></aside>':"";
  if(r.kind==="Barcode"&&normalizedGTIN(r.barcode))return '<aside class="product-memory-action"><h3>Remember this product</h3><p>Scan the ingredients on this exact package to add its label to your private product memory.</p><button class="secondary" data-action="remember-label">Scan &amp; remember label</button></aside>';
  if(r.kind==="Label"&&r.labelIncomplete===false&&r.labelReadSource){
   const code=r.barcode||"036000291452";
-  if(!labelObservation(r,code,r.productName))return "";
-  return '<aside class="product-memory-action"><h3>Remember this product</h3><p>Save this ingredient reading, not your photo or allergies. Always verify future packages.</p><button class="secondary" data-action="'+(r.barcode?'save-product-label':'link-product-label')+'">'+(r.barcode?'Remember this label':'Link barcode &amp; remember')+'</button><p id="product-memory-status" class="hint" role="status"></p><button class="text-link" data-page="products">View product memory →</button></aside>';
+  const observation=labelObservation(r,code,r.productName);if(!observation)return "";
+  const shareable=r.barcode&&canContributeLabel({...observation,captured_at:r.timestamp||new Date().toISOString()});
+  return '<aside class="product-memory-action"><h3>Remember this product</h3><p>Keep this label in your private memory, or contribute its ingredients to the shared catalog. Your photo and allergies are never shared.</p><button class="secondary" data-action="'+(r.barcode?'save-product-label':'link-product-label')+'">'+(r.barcode?'Remember this label':'Link barcode &amp; remember')+'</button>'+(shareable?'<button class="primary community-share" data-action="share-scanned-label">Contribute label to Suvali</button>':'')+'<p id="product-memory-status" class="hint" role="status"></p><button class="text-link" data-page="products">View product memory →</button></aside>';
  }
  return "";
 }
@@ -466,38 +467,85 @@ async function saveProductResult(r){
   const result=await serialize(()=>generation===epoch?store.rememberProduct(observation):null);
   if(!result||generation!==epoch)return;
   status(result.duplicate?"Already remembered in your account.":"Remembered in your account.");
-  productMemoryStatus="";productMemoryRows=[];
+  productMemoryStatus="";productMemoryRows=[];productContributions=null;
   toast(result.duplicate?"Label already remembered.":"Product label remembered.");
  }catch(e){if(generation===epoch){status("Could not save. Check your connection or remove an older reading if your memory is full.");toast("Product label not saved.")}}
  finally{if(generation===epoch)productSavePending=false}
 }
+function consentForLabel(row){
+ return confirm("Contribute this label for barcode "+row.gtin+"?\n\nCheck the barcode, ingredients and all allergen statements against the actual package. Share only if the full reading is accurate.\n\n"+row.label_text+"\n\nOnly the ingredient and advisory text may become visible to others when matching reports from two verified accounts agree. No photo, name or allergies are shared. Contribution expires after 90 days and can be withdrawn in Product memory.");
+}
+function shareError(e){
+ if(e?.code==="42501")return "Verify your email and sign in again before contributing.";
+ if(e?.code==="23505"||e?.code==="WRITE_CONFLICT")return "You already contributed another reading for this barcode. Withdraw it in Product memory before sharing a replacement.";
+ return "Could not contribute this label. It may be incomplete, outdated, or the contribution limit may have been reached. Try Product memory.";
+}
+async function shareScannedLabel(r){
+ if(!availableCloud()||productSharePending||productSavePending){toast("Wait for your label to finish saving, then try again.");return}
+ const value=labelObservation(r,r.barcode,r.productName);
+ if(!value||!canContributeLabel({...value,captured_at:r.timestamp||new Date().toISOString()})){toast("Scan a complete readable ingredient label first.");return}
+ if(!consentForLabel(value))return;
+ const generation=epoch,scanId=r.id;productSharePending=true;
+ const status=t=>{if(generation===epoch&&last?.id===scanId){const el=$("#product-memory-status");if(el)el.textContent=t}};
+ status("Submitting your label…");
+ try{
+  const result=await serialize(async()=>{if(generation!==epoch)return null;const saved=await store.rememberProduct(value);if(generation!==epoch)return null;if(!canContributeLabel(saved.row))throw Error("Scan a fresh label");return store.contributeProduct(saved.row.id)});
+  if(!result||generation!==epoch)return;
+  status("Contribution recorded. Shared ingredients require matching reports from two verified accounts.");
+  toast("Thank you for contributing!");productMemoryRows=[];productMemoryStatus="";productContributions=null;
+ }catch(e){if(generation===epoch){status(shareError(e));toast("Contribution not submitted.");productMemoryStatus=""}}
+ finally{if(generation===epoch)productSharePending=false}
+}
+async function shareSavedLabel(id){
+ const row=productMemoryRows.find(x=>String(x.id)===id);
+ if(!row||!availableCloud()||productSharePending||!canContributeLabel(row)||!consentForLabel(row))return;
+ const generation=epoch;productSharePending=true;
+ try{await serialize(()=>generation===epoch?store.contributeProduct(id):null);if(generation===epoch){toast("Contribution recorded; matching reports are required.");await refreshProductMemory(true)}}
+ catch(e){if(generation===epoch)toast(shareError(e))}
+ finally{if(generation===epoch)productSharePending=false}
+}
+async function withdrawSharedLabel(id){
+ if(!availableCloud()||productSharePending||!productContributions?.some(x=>String(x.label_id)===id)||!confirm("Withdraw this shared label? Your private saved label stays in your account. The shared catalog will be reassessed."))return;
+ const generation=epoch;productSharePending=true;
+ try{await serialize(()=>generation===epoch?store.withdrawContribution(id):null);if(generation===epoch){toast("Contribution withdrawn.");await refreshProductMemory(true)}}
+ catch{if(generation===epoch)toast("Could not withdraw. Please retry.")}
+ finally{if(generation===epoch)productSharePending=false}
+}
 async function recallProduct(code){
  if(!store||!normalizedGTIN(code))return null;
  const limited=async(task)=>{let timer;try{return await Promise.race([task,new Promise(resolve=>{timer=setTimeout(()=>resolve([]),3500)})])}catch{return []}finally{clearTimeout(timer)}};
- const [own,catalog]=await Promise.all([availableCloud()?limited(store.productLabels(code)):[],limited(store.catalogLabels(code))]);
- return {gtin:normalizedGTIN(code),own,catalog};
+ const [own,catalog,community]=await Promise.all([availableCloud()?limited(store.productLabels(code)):[],limited(store.catalogLabels(code)),store.communityProduct?limited(store.communityProduct(code)):null]);
+ return {gtin:normalizedGTIN(code),own,catalog,community:Array.isArray(community)?null:community};
 }
 function memoryEvidencePanel(r){
  if(!productRecall||productRecall.gtin!==normalizedGTIN(r.barcode))return "";
- const {own,catalog}=productRecall,rows=[...own.map(x=>({...x,origin:"Your label",observed:x.captured_at})),...catalog.map(x=>({...x,origin:"Reviewed catalog",observed:x.label_observed_on}))];
- if(!rows.length)return "";
- return `<section class="product-memory-panel"><div class="feature-heading"><span class="tile-symbol">${icon("label")}</span><div><h3>Remembered product labels</h3><p>Earlier package evidence · not a current verification</p></div></div>${evidenceConflict(rows)?'<div class="note"><strong>Different ingredient readings found.</strong> Compare with the exact package in your hand before eating.</div>':""}${memoryFindings(rows,all()).map(x=>{const direct=x.matches.filter(m=>m.type==="match").map(m=>m.allergen),possible=x.matches.filter(m=>m.type==="possible").map(m=>m.allergen);return `<article class="product-memory-row"><div><strong>${escapeHTML(x.product_name)}</strong><small>${escapeHTML(x.origin)} · ${escapeHTML(new Date(x.observed).toLocaleDateString())}</small></div>${direct.length?'<div class="status danger"><strong>Previously listed: '+escapeHTML(direct.join(", "))+'</strong><p>Do not eat if the current label confirms the match or you cannot verify it.</p></div>':possible.length?'<div class="status warning">Previous possible exposure: '+escapeHTML(possible.join(", "))+'</div>':'<p class="hint">No selected terms identified in this earlier reading. Safety remains unknown.</p>'}<details class="scanner-more"><summary>View saved ingredient evidence</summary><div class="ingredient">${escapeHTML(x.label_text)}</div></details></article>`}).join("")}<p class="hint">Recipes, packaging and regional variants can change. Earlier readings may contain OCR mistakes. Check the current label every time.</p></section>`;
+ const {own,catalog,community}=productRecall,rows=[...own.map(x=>({...x,origin:"Your label",observed:x.captured_at})),...catalog.map(x=>({...x,origin:"Reviewed catalog",observed:x.label_observed_on}))];
+ if(community?.state==="corroborated"&&community.label_text)rows.push({...community,product_name:r.title||"Product label",origin:"Community-corroborated · "+community.report_count+" matching accounts",observed:community.last_observed_on});
+ if(!rows.length&&!community)return "";
+ const communityNotice=community?.state==="pending"?'<div class="note"><strong>Community label awaiting confirmation</strong><p>One matching verified account is not enough to publish ingredients. Scan the current package to contribute an independent reading.</p></div>':community?.state==="conflict"?'<div class="note"><strong>Community labels disagree</strong><p>Shared ingredient text is withheld. Scan your current package; recipes or readings may differ.</p></div>':community?.state==="corroborated"?'<div class="community-note"><strong>Community-corroborated label</strong><p>'+escapeHTML(community.report_count)+' verified accounts submitted matching label text. Not manufacturer-verified; always check the current package.</p></div>':"";
+ return `<section class="product-memory-panel"><div class="feature-heading"><span class="tile-symbol">${icon("label")}</span><div><h3>Remembered product labels</h3><p>Earlier package evidence · not a current verification</p></div></div>${communityNotice}${evidenceConflict(rows)?'<div class="note"><strong>Different ingredient readings found.</strong> Compare with the exact package in your hand before eating.</div>':""}${memoryFindings(rows,all()).map(x=>{const direct=x.matches.filter(m=>m.type==="match").map(m=>m.allergen),possible=x.matches.filter(m=>m.type==="possible").map(m=>m.allergen);return `<article class="product-memory-row"><div><strong>${escapeHTML(x.product_name)}</strong><small>${escapeHTML(x.origin)} · ${escapeHTML(new Date(x.observed).toLocaleDateString())}</small></div>${direct.length?'<div class="status danger"><strong>Previously listed: '+escapeHTML(direct.join(", "))+'</strong><p>Do not eat if the current label confirms the match or you cannot verify it.</p></div>':possible.length?'<div class="status warning">Previous possible exposure: '+escapeHTML(possible.join(", "))+'</div>':'<p class="hint">No selected terms identified in this earlier reading. Safety remains unknown.</p>'}<details class="scanner-more"><summary>View saved ingredient evidence</summary><div class="ingredient">${escapeHTML(x.label_text)}</div></details></article>`}).join("")}<p class="hint">Recipes, packaging and regional variants can change. Earlier readings may contain OCR mistakes. Check the current label every time.</p></section>`;
 }
 function productMemoryView(){
  const account=availableCloud();
- return `<div class="page-title"><h1>Product memory.</h1><p>Barcode-linked ingredient readings, private to your account and reusable across family profiles.</p><button class="text-link" data-page="history">← Food diary</button></div><section class="panel product-memory-panel"><div class="result-head"><div><h2>Remembered labels</h2><p>${account?productMemoryRows.length+" of "+MEMORY_LIMIT+" saved label readings":"Sign in to keep your product labels across devices."}</p></div>${account?'<button class="secondary" data-action="refresh-product-memory">Refresh</button>':'<button class="primary" data-page="account">Sign in</button>'}</div><p class="hint">Save a label after scanning its barcode, or link a barcode after reading its ingredients. Historical readings are not safety guarantees. Removing a label here is separate from deleting a scan in your diary.</p><div role="status">${productMemoryStatus==="Ready"?"":escapeHTML(productMemoryStatus)}</div>${account&&productMemoryRows.length?productMemoryRows.map(x=>`<article class="product-memory-row"><div class="result-head"><div><strong>${escapeHTML(x.product_name)}</strong><small>GTIN ${escapeHTML(x.gtin)} · ${escapeHTML(new Date(x.captured_at).toLocaleDateString())}</small></div><button class="secondary product-memory-delete" data-action="forget-product-label" data-product-label="${escapeHTML(x.id)}">Delete</button></div><details class="scanner-more"><summary>Ingredients from saved label</summary><div class="ingredient">${escapeHTML(x.label_text)}</div></details></article>`).join(""):account&&productMemoryStatus==="Ready"?'<div class="empty"><h3>No remembered labels yet</h3><button class="primary" data-mode="barcode">Scan a barcode</button></div>':""}</section>`;
+ return `<div class="page-title"><h1>Product memory.</h1><p>Your saved ingredient readings and optional contributions to Suvali’s shared product catalog.</p><button class="text-link" data-page="history">← Food diary</button></div><section class="panel product-memory-panel"><div class="result-head"><div><h2>Remembered labels</h2><p>${account?productMemoryRows.length+" of "+MEMORY_LIMIT+" saved label readings":"Sign in to keep your product labels across devices."}</p></div>${account?'<button class="secondary" data-action="refresh-product-memory">Refresh</button>':'<button class="primary" data-page="account">Sign in</button>'}</div><p class="hint">Saved labels are private by default. Contribute only after checking ingredients and advisories against the package. Two matching reports are required before the shared text appears. Earlier readings are not safety guarantees. Removing a label here is separate from deleting a scan in your diary.</p><div role="status">${productMemoryStatus==="Ready"?"":escapeHTML(productMemoryStatus)}</div>${account&&productMemoryRows.length?productMemoryRows.map(x=>`<article class="product-memory-row"><div class="result-head"><div><strong>${escapeHTML(x.product_name)}</strong><small>GTIN ${escapeHTML(x.gtin)} · ${escapeHTML(new Date(x.captured_at).toLocaleDateString())}</small></div><button class="secondary product-memory-delete" data-action="forget-product-label" data-product-label="${escapeHTML(x.id)}">Delete</button></div><details class="scanner-more"><summary>Ingredients from saved label</summary><div class="ingredient">${escapeHTML(x.label_text)}</div></details>${contributionControls(x)}</article>`).join(""):account&&productMemoryStatus==="Ready"?'<div class="empty"><h3>No remembered labels yet</h3><button class="primary" data-mode="barcode">Scan a barcode</button></div>':""}</section>`;
+}
+function contributionControls(row){
+ if(productContributions===null)return '<p class="hint">Contribution status unavailable. Refresh to check.</p>';
+ const shared=productContributions.find(x=>String(x.label_id)===String(row.id)),id=escapeHTML(row.id);
+ if(shared)return '<div class="community-controls"><span class="hint">'+(Date.parse(shared.expires_at)>Date.now()?'Contributed · expires '+escapeHTML(new Date(shared.expires_at).toLocaleDateString()):'Contribution expired')+'</span><button class="text-link" data-action="withdraw-shared-label" data-product-label="'+id+'">Withdraw contribution</button></div>';
+ return canContributeLabel(row)?'<div class="community-controls"><span class="hint">Private label</span><button class="secondary" data-action="share-saved-label" data-product-label="'+id+'">Contribute label</button></div>':'<p class="hint">Private label · a recent complete optical scan is required to contribute.</p>';
 }
 async function refreshProductMemory(force=false){
  if(!availableCloud()||memoryLoading)return;
  const generation=epoch;memoryLoading=true;productMemoryStatus="Loading saved labels…";
  if(force&&page==="products")render();
- try{const rows=await store.productLabels();if(generation!==epoch)return;productMemoryRows=rows;productMemoryStatus="Ready"}
+ try{const [rows,contributions]=await Promise.all([store.productLabels(),store.contributions?store.contributions().catch(()=>null):[]]);if(generation!==epoch)return;productMemoryRows=rows;productContributions=contributions;productMemoryStatus="Ready"}
  catch{if(generation===epoch)productMemoryStatus="Product memory could not be loaded. Try refreshing."}
  finally{if(generation===epoch){memoryLoading=false;if(page==="products")render()}}
 }
 async function forgetProductLabel(id){
- const row=productMemoryRows.find(x=>String(x.id)===id);if(!row||!availableCloud()||!confirm("Delete this remembered reading of "+row.product_name+"?"))return;
- const generation=epoch;try{await serialize(()=>generation===epoch?store.forgetProduct(id):null);if(generation===epoch){productMemoryRows=productMemoryRows.filter(x=>String(x.id)!==id);toast("Remembered label deleted.");if(page==="products")render()}}catch{if(generation===epoch)toast("Label could not be deleted. Please retry.")}
+ const row=productMemoryRows.find(x=>String(x.id)===id);if(!row||!availableCloud()||!confirm("Delete this remembered reading of "+row.product_name+"? This will also remove any shared contribution."))return;
+ const generation=epoch;try{await serialize(()=>generation===epoch?store.forgetProduct(id):null);if(generation===epoch){productMemoryRows=productMemoryRows.filter(x=>String(x.id)!==id);if(productContributions)productContributions=productContributions.filter(x=>String(x.label_id)!==id);toast("Remembered label deleted.");if(page==="products")render()}}catch{if(generation===epoch)toast("Label could not be deleted. Please retry.")}
 }
 function linkedLabelNotice(r){
  const code=r.barcode||String(r.text||"").match(/^Barcode: (\d+)$/m)?.[1];
@@ -692,7 +740,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("button,[data-pag
 
  if(b.dataset.tableDiner){const id=b.dataset.tableDiner;if(!tableMode||!currentDiners().some(p=>p.id===id))return;if(tableSelected.has(id))tableSelected.delete(id);else if(selectedDiners().length<MAX_DINERS)tableSelected.add(id);else{toast("Select up to eight diners.");return}refreshTable();return}
  if(b.dataset.tableRemove){tableGuests=tableGuests.filter(p=>p.id!==b.dataset.tableRemove);tableSelected.delete(b.dataset.tableRemove);refreshTable();return}
- switch(b.dataset.action){case"remember-label":beginEvidence(true);break;case"link-product-label":linkProductLabel();break;case"save-product-label":if(last?.kind==="Label")saveProductResult(last);break;case"refresh-product-memory":refreshProductMemory(true);break;case"forget-product-label":forgetProductLabel(b.dataset.productLabel);break;case"cancel-delete-scan":pendingDelete=null;$("#delete-scan-dialog")?.close();break;case"confirm-delete-scan":deleteHistoryScan();break;case"copy-table-questions":if(tableMode&&last?.kind==="Menu"){const t=compareTableMenu(last.text,selectedDiners());copyText(["Questions for the kitchen · Suvali (not a safety determination)",...t.items.map(i=>i.item+" — "+i.question),...BASE_QUESTIONS].join("\n"))}break;case"compare-evidence":beginEvidence();break;case"cancel-evidence":resetMedia();last=null;render();break;case"demo-evidence":sampleEvidence();break;case"start-table":startTable();break;case"demo-table":startTable(true);break;case"toggle-table":if(tableMode){const wasDemo=tableDemo;resetTable();if(wasDemo){resetMedia();last=null;render();break}}else enableTable();refreshTable();break;case"external-menu-search":try{window.open(restaurantQuery($("#restaurant-name").value,$("#restaurant-location").value),"_blank","noopener,noreferrer")}catch(e){toast(e.message)}break;case"import-menu":importRestaurantMenu(b);break;case"begin-signup":cloud.authMode="signup";cloud.message="";go("account");break;case"open-profile-editor":$("#profile-editor")?.showModal();break;case"close-profile-editor":$("#profile-editor")?.close();break;case"cloud-signout":cloudAction("signout");break;case"cloud-refresh":cloudAction("refresh");break;case"cloud-delete-data":cloudAction("delete-data");break;case"sample-barcode":sampleMedia("barcode",b);break;case"sample-food":sampleMedia("food",b);break;case"sample-ocr":sampleMedia("ocr",b);break;case"recognize-food":runLocalAI("food",b);break;case"recognize-local":if($("#meal-cloud"))$("#meal-cloud").checked=false;runLocalAI("food",b,true);break;case"guided-label":guidedDemo("label");break;case"guided-menu":guidedDemo("menu");break;
+ switch(b.dataset.action){case"share-scanned-label":if(last?.kind==="Label")shareScannedLabel(last);break;case"share-saved-label":shareSavedLabel(b.dataset.productLabel);break;case"withdraw-shared-label":withdrawSharedLabel(b.dataset.productLabel);break;case"remember-label":beginEvidence(true);break;case"link-product-label":linkProductLabel();break;case"save-product-label":if(last?.kind==="Label")saveProductResult(last);break;case"refresh-product-memory":refreshProductMemory(true);break;case"forget-product-label":forgetProductLabel(b.dataset.productLabel);break;case"cancel-delete-scan":pendingDelete=null;$("#delete-scan-dialog")?.close();break;case"confirm-delete-scan":deleteHistoryScan();break;case"copy-table-questions":if(tableMode&&last?.kind==="Menu"){const t=compareTableMenu(last.text,selectedDiners());copyText(["Questions for the kitchen · Suvali (not a safety determination)",...t.items.map(i=>i.item+" — "+i.question),...BASE_QUESTIONS].join("\n"))}break;case"compare-evidence":beginEvidence();break;case"cancel-evidence":resetMedia();last=null;render();break;case"demo-evidence":sampleEvidence();break;case"start-table":startTable();break;case"demo-table":startTable(true);break;case"toggle-table":if(tableMode){const wasDemo=tableDemo;resetTable();if(wasDemo){resetMedia();last=null;render();break}}else enableTable();refreshTable();break;case"external-menu-search":try{window.open(restaurantQuery($("#restaurant-name").value,$("#restaurant-location").value),"_blank","noopener,noreferrer")}catch(e){toast(e.message)}break;case"import-menu":importRestaurantMenu(b);break;case"begin-signup":cloud.authMode="signup";cloud.message="";go("account");break;case"open-profile-editor":$("#profile-editor")?.showModal();break;case"close-profile-editor":$("#profile-editor")?.close();break;case"cloud-signout":cloudAction("signout");break;case"cloud-refresh":cloudAction("refresh");break;case"cloud-delete-data":cloudAction("delete-data");break;case"sample-barcode":sampleMedia("barcode",b);break;case"sample-food":sampleMedia("food",b);break;case"sample-ocr":sampleMedia("ocr",b);break;case"recognize-food":runLocalAI("food",b);break;case"recognize-local":if($("#meal-cloud"))$("#meal-cloud").checked=false;runLocalAI("food",b,true);break;case"guided-label":guidedDemo("label");break;case"guided-menu":guidedDemo("menu");break;
  case"sample-label":guidedDemo("label");break;
  case"sample-menu":if(tableMode)startTable(true);else guidedDemo("menu");break;
  case"retry-label":runLabelScan();break;case"retry-menu":runMenuScan();break;case"edit-menu":if($("#menu-edit")){$("#menu-edit").open=true;if(last?.kind==="Menu")$("#ingredients").value=last.text;$("#ingredients").focus();$("#menu-edit").scrollIntoView({behavior:"smooth",block:"center"})}break;case"edit-label":if($("#label-edit")){$("#label-edit").open=true;if(last?.kind==="Label")$("#ingredients").value=last.text;$("#ingredients").focus();$("#label-edit").scrollIntoView({behavior:"smooth",block:"center"})}break;case"edit-barcode":if($("#barcode-edit")){$("#barcode-edit").open=true;$("#barcode").focus();}break;case"retry-barcode":barcode($("#barcode").value);break;case"camera":camera();break;case"copy-questions":copyText((last?.questions?.length?last.questions:["Can you confirm all ingredients, including sauces, seasonings and garnishes?","Are equipment, utensils, fryers or preparation surfaces shared with my allergens?"]).join("\n"));break;
