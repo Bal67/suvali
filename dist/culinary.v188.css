@@ -1,0 +1,821 @@
+/* Suvali v0.14 — approved Culinary Editorial review, 28 mobile and 11 desktop concepts.
+   Presentation only: the original scan engine, cloud store and input event IDs are retained. */
+:root{--ink:#492B25;--forest:#A44335;--green:#A44335;--muted:#765B50;--line:#E9D8CA;--bg:#FBF5ED;--surface:#FFFDFA;--white:#fff;--peach:#FCE2D5;--lav:#FCE2D5;--leaf:#FFF4E8;--honey:#F2CD85;--coral:#EEA18A;--vanilla:#FFF4E8;--deep:#38221E;--red:#8A3039;--redbg:#F9DDDF;--amber:#795014;--amberbg:#FCECC8;--dark-plum:#38221E;--depth:none;--shadow:none;--radius:24px}
+body{background:var(--bg);color:var(--ink);font-family:"DM Sans",system-ui,sans-serif}
+h1,h2,h3{color:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible,label.file-button:focus-within{outline:3px solid var(--forest);outline-offset:3px}
+.app-header{height:88px;background:var(--surface);border-bottom:1px solid var(--line);padding:0 max(22px,calc((100vw - 1440px)/2 + 60px));backdrop-filter:none;gap:20px;position:sticky}
+.brand{font-size:37px;color:var(--ink);gap:10px}
+.brand .brand-mark{background:var(--forest);color:var(--vanilla)}
+.brand .brand-mark .icon{color:var(--vanilla)}
+.brand .brand-dot,.brand span:not(.brand-mark):not(.icon){color:var(--ink)}
+#navigation{gap:9px}
+#navigation button{border-radius:24px;color:var(--muted);padding:10px 16px;min-height:46px;font-size:15px}
+#navigation button.selected{background:var(--peach);color:var(--forest);font-weight:700}
+#navigation button:hover{background:var(--peach);color:var(--forest)}
+.profile-btn{border:0;border-radius:26px;min-height:50px;background:transparent;padding:4px 10px 4px 6px;color:var(--ink)}
+.profile-btn.selected,.profile-btn:hover{background:var(--peach)}
+.profile-btn .avatar{background:var(--coral);color:var(--ink)}
+.account-header-copy strong{font-size:14px}
+.account-header-copy small{font-size:11px}
+#content{max-width:1440px;padding:30px clamp(20px,4.17vw,60px) 30px;margin:auto}
+footer{max-width:1320px;margin:auto;padding:15px 0 25px;border-top:1px solid var(--line);color:var(--muted)}
+.panel,.scanner-panel,.result .panel,.account-panel,.profile-account,.auth-panel{background:var(--surface);border:1px solid var(--line);box-shadow:none;border-radius:24px}
+.primary,.primary:hover{background:var(--forest);color:white}
+.primary:hover{filter:brightness(.94)}
+.secondary{background:var(--white);color:var(--ink);border:1px solid var(--line)}
+.secondary:hover{background:var(--peach)}
+.danger{background:var(--redbg);color:var(--red)}
+.text-link{color:var(--forest)}
+.back-link{background:var(--surface);color:var(--forest);border:1px solid var(--line)}
+input:not([type=checkbox]):not([type=radio]):not([type=file]),textarea,select,.auth-form input[type=email],.auth-form input[type=password]{background:var(--white);border:1px solid var(--line);border-radius:13px;color:var(--ink);min-height:48px;padding:12px 14px;width:100%;min-width:0}
+input::placeholder,textarea::placeholder{color:var(--muted)}
+.chip,.personal-chips .chip{background:var(--peach);color:var(--ink);border-color:transparent;white-space:normal;overflow-wrap:anywhere;max-width:100%}
+.status.danger,.chip.danger,.coverage-chip.danger{background:var(--redbg);color:var(--red);border-color:#e9bdc1}
+.status.warning,.chip.warning,.coverage-chip.warning,.review-check{background:var(--amberbg);color:#654313;border-color:#e7d3a6}
+.status.neutral,.chip.neutral,.coverage-chip{background:#EFE9E1;color:var(--ink);border-color:#e9ded3}
+.note{background:var(--peach);color:var(--ink)}
+.ingredient,.processing-card,.menu-item,.example{background:var(--bg)}
+.evidence-quotes>div{border-color:var(--coral)}
+.allergen-toggle[aria-pressed=true]{border-color:var(--forest);background:var(--peach)}
+.allergen-toggle[aria-pressed=true] span{background:var(--forest);border-color:var(--forest);color:white}
+.allergen-toggle span{border-color:var(--line);color:var(--forest)}
+.candidate:hover,.candidate.chosen{border-color:var(--forest);background:var(--peach)}
+.review-check input{accent-color:var(--forest)}
+.utility-icon,.setting-icon,.history-type,.mini-icon,.empty-icon,.dining-icon{background:var(--peach);color:var(--forest)}
+.profile-account,.cloud-banner{background:var(--surface);border-color:var(--line)}
+.cloud-banner strong,.sync-status{color:var(--ink)}
+/* Desktop home: independent panels arranged around the editorial split hero. */
+.culinary-home{display:grid;grid-template-columns:minmax(0,2fr) minmax(300px,1fr);grid-template-rows:auto auto auto auto;grid-template-areas:"intro intro" "hero profile" "shortcuts recent" "travel recent";gap:22px;align-items:stretch}
+.culinary-home>.home-intro{grid-area:intro;padding:0;align-self:start}
+.culinary-home .home-intro h1{font:700 clamp(36px,3.25vw,47px)/1.1 var(--display);margin:0 0 10px;letter-spacing:-.035em}
+.culinary-home .home-intro p{font-size:17px;margin:0;color:var(--muted)}
+.culinary-hero{grid-area:hero;display:grid;grid-template-columns:1fr 1fr;background:var(--deep);color:var(--vanilla);border-radius:26px;overflow:hidden;min-height:310px;position:relative}
+.culinary-hero-copy{padding:32px 28px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:15px;min-width:0;z-index:1}
+.culinary-hero h2{font:700 clamp(29px,3.2vw,45px)/1.1 var(--display);letter-spacing:-.035em;margin:0;color:var(--vanilla)}
+.culinary-hero p{font-size:15px;line-height:1.5;color:var(--vanilla);margin:0 0 4px}
+.culinary-hero img{width:100%;height:100%;min-height:310px;object-fit:cover;object-position:center}
+.culinary-hero .hero-action{background:var(--vanilla);color:var(--ink);padding:12px 22px;min-height:50px;border-radius:14px}
+.culinary-home-profile{grid-area:profile;min-width:0}
+.culinary-person{padding:24px;background:var(--peach);border-color:transparent;display:flex;flex-direction:column;align-items:stretch;height:100%;min-width:0}
+.culinary-person-head{display:flex;align-items:center;gap:13px;min-width:0}
+.culinary-person-head>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.culinary-person-head .profile-orb{flex:none;width:56px;height:56px;background:var(--coral);color:var(--ink);font-size:23px}
+.culinary-person-head h2{font-size:20px;font-family:"DM Sans",sans-serif;margin:0 0 4px}
+.culinary-person-head p{font-size:13px;margin:0}
+.culinary-person .hr{margin:17px 0;border-color:#E4C0AF}
+.culinary-person h3{font-size:16px;margin:0 0 8px}
+.culinary-person .profile-chips{margin:0 0 18px!important;max-height:142px;overflow:auto}
+.culinary-person .profile-chips .chip{background:var(--surface);border:0}
+.culinary-person>.secondary{margin-top:auto}
+.culinary-person .privacy-foot{font-size:11px}
+.culinary-person>.text-link{margin-top:8px}
+.culinary-shortcuts{grid-area:shortcuts;min-width:0}
+.culinary-shortcuts h2,.culinary-recent h2{font-size:23px;margin:0 0 16px;line-height:1.2}
+.culinary-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.culinary-tile{display:flex;flex-direction:column;align-items:start;justify-content:flex-end;position:relative;gap:5px;text-align:left;border-radius:19px;min-height:139px;background:var(--surface);border:1px solid var(--line);color:var(--ink);padding:16px;min-width:0;transition:transform .15s,border-color .15s}
+.culinary-tile:hover,.choose-card:hover{transform:translateY(-2px);border-color:var(--coral)}
+.culinary-tile .tile-symbol{margin-bottom:auto}
+.tile-symbol{display:grid;place-items:center;border-radius:13px;width:46px;height:46px;background:var(--peach);color:var(--forest);flex:none}
+.culinary-tile:nth-child(2) .tile-symbol,.choose-card:nth-child(2) .tile-symbol{background:var(--amberbg)}
+.culinary-tile:nth-child(3) .tile-symbol,.choose-card:nth-child(3) .tile-symbol{background:#EFE9E1}
+.culinary-tile .tile-arrow{position:absolute;top:16px;right:14px;font-size:20px;color:var(--forest)}
+.culinary-tile strong{font-size:16px;line-height:1.2;overflow-wrap:anywhere}
+.culinary-tile small{font-size:12px;line-height:1.3;color:var(--muted);overflow-wrap:anywhere}
+.culinary-recent{grid-area:recent;min-width:0}
+.culinary-recent .recent-panel{height:100%;padding:23px}
+.culinary-recent .side-head{margin-bottom:12px}
+.culinary-recent h2{margin:0}
+.mini-row{padding:12px 0;border-bottom:1px solid var(--line);border-radius:0}
+.mini-row:last-child{border-bottom:0}
+.mini-row:hover{background:var(--bg)}
+.mini-copy{min-width:0;flex:1;overflow-wrap:anywhere}
+.mini-icon{background:var(--peach);border-radius:13px;color:var(--forest)}
+.mini-state{border:0}
+.culinary-travel{grid-area:travel;display:flex;align-items:center;gap:19px;background:var(--peach);border:0;text-align:left;border-radius:24px;min-height:114px;padding:23px;color:var(--ink)}
+.culinary-travel .travel-icon{width:58px;height:58px;background:var(--forest);color:white;border-radius:16px}
+.culinary-travel>span:nth-child(2){flex:1;min-width:0}
+.culinary-travel strong{display:block;font-size:20px;line-height:1.3}
+.culinary-travel small{display:block;color:var(--muted);font-size:13px;margin-top:5px}
+.travel-cta{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:13px 17px;font-size:14px;font-weight:700;white-space:nowrap}
+.culinary-travel:hover .travel-cta{border-color:var(--forest)}
+/* Scan chooser + two-column task workspace */
+.choose-page{max-width:1000px;margin:auto}
+.choose-page .page-title{max-width:none;margin:0}
+.choose-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:24px 0}
+.choose-card{display:flex;gap:17px;align-items:center;text-align:left;background:var(--surface);border:1px solid var(--line);color:var(--ink);padding:20px;border-radius:22px;min-height:110px}
+.choose-card .tile-symbol{height:62px;width:62px;border-radius:18px}
+.choose-card>span:nth-child(2){flex:1;min-width:0}
+.choose-card strong{display:block;font-size:21px}.choose-card small{display:block;font-size:13px;color:var(--muted)}
+.choose-card>span:last-child{font-size:24px;color:var(--forest)}
+.culinary-task{max-width:none}
+.culinary-task .task-return{margin:0 0 12px;padding:0}
+.task-title h1{font:700 clamp(35px,3.2vw,46px)/1.1 var(--display);margin:0 0 10px}
+.task-title p{font-size:16px;margin:0 0 22px;color:var(--muted)}
+.culinary-task .task-tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:21px}
+.culinary-task .task-tab{background:var(--surface);border-radius:25px;color:var(--muted);border:1px solid var(--line);padding:11px 20px;min-height:47px;box-shadow:none;gap:9px}
+.culinary-task .task-tab.active{background:var(--forest);color:white;border-color:var(--forest)}
+.culinary-task .task-tab:hover:not(.active){background:var(--peach);color:var(--forest)}
+.culinary-task .task-body{grid-template-columns:minmax(0,2fr) minmax(280px,1fr);gap:22px;justify-content:stretch}
+.culinary-task .task-side{display:grid;gap:20px;min-width:0}
+.guidance-card{background:var(--peach);border:0;padding:24px}
+.guidance-card .tile-symbol{float:left;margin-right:12px;background:var(--surface)}
+.guidance-card h2{font-size:20px;margin:10px 0 20px;min-height:34px}
+.guidance-card p{clear:both;font-size:15px;margin:0}
+.task-side .culinary-person{background:var(--surface);border:1px solid var(--line)}
+.culinary-task .task-body:has(.result:not(:empty)){grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}
+.culinary-task .task-body:has(.result:not(:empty)) .task-side{display:none}
+.culinary-task .scanner-heading{border:0;margin:0 0 16px;padding:0}
+.culinary-task .scanner-heading h2{font-family:"DM Sans",sans-serif;font-size:23px;font-weight:700;margin:0 0 4px}
+.culinary-task .scanner-heading p{font-size:14px}
+.culinary-task .capture-card,.culinary-task .barcode-stage{padding:0;min-height:0;display:flex;flex-direction:column;gap:14px;align-items:stretch;background:transparent;overflow:visible}
+.culinary-task .capture-photo{width:100%;height:290px;object-fit:cover;border-radius:19px;display:block}
+.culinary-task .capture-illustration{min-height:275px;background:#EFE9E1;border-radius:19px;color:var(--ink);padding:20px;overflow:hidden}
+.culinary-task .capture-illustration img{display:block;max-width:100%;width:auto;max-height:235px;object-fit:contain;margin:auto;border-radius:6px}
+.menu-example{background:var(--peach)!important}
+.menu-example>div{width:min(100%,340px);background:var(--vanilla);border:1px solid var(--line);border-radius:17px;padding:17px 22px;display:grid;gap:4px}
+.menu-example h3{font:700 26px/1.15 var(--display);text-align:center;margin:0 0 10px}
+.menu-example small{color:var(--muted);border-bottom:1px solid var(--line);font-size:12px;padding-bottom:7px}
+.menu-example small:last-child{border:0}
+.culinary-task .capture-content{display:grid;grid-template-columns:1fr 1fr;gap:12px;justify-items:stretch}
+.culinary-task .capture-primary,.culinary-task .capture-upload{width:100%;min-height:49px;font-size:14px;border-radius:14px;padding:12px;box-shadow:none}
+.culinary-task .capture-primary{background:var(--forest);color:white}
+.culinary-task .capture-upload{background:var(--surface);border:1px solid var(--line);color:var(--ink);font-weight:700}
+.culinary-task .capture-upload:hover{background:var(--peach)}
+.culinary-task .barcode-stage{display:grid;grid-template-columns:1fr 1fr}
+.culinary-task .barcode-art{grid-column:1/-1;width:100%;height:270px;margin:0;background:#EFE9E1 url("samples/barcode.png") center/65% auto no-repeat;border-radius:19px;overflow:hidden}
+.culinary-task .barcode-lines{display:none}
+.culinary-task .scan-corner{border-color:var(--forest);width:30px;height:30px}
+.culinary-task .tl{top:16%;left:13%}.culinary-task .tr{top:16%;right:13%}.culinary-task .bl{bottom:16%;left:13%}.culinary-task .br{bottom:16%;right:13%}
+.culinary-task .scan-line{left:13%;right:13%;background:var(--forest);box-shadow:none}
+.culinary-task .processing-card>.secondary{width:100%;margin-top:9px}
+.culinary-task .result .panel{padding:24px}
+.result-meal-image{width:100%;max-height:260px;object-fit:contain;background:var(--bg);border-radius:16px;display:block;margin:0 0 18px}
+/* History, preferences, and allergy card */
+.page-title,.page-title+.panel{max-width:100%;margin-left:0;margin-right:0}
+.page-title h1{font-size:clamp(36px,3.2vw,46px);margin:0 0 9px}
+.page-title p{font-size:16px;margin:0 0 23px}
+.history-panel{padding:24px}
+.history-metrics>div{background:var(--peach);color:var(--ink)}
+.history-metrics strong,.result-summary strong{color:var(--ink)}
+.history-table-head{display:grid;grid-template-columns:2.1fr 1fr 1fr 1fr;gap:12px;padding:16px 12px 10px;color:var(--muted);font-weight:700;font-size:12px;text-transform:uppercase;border-bottom:1px solid var(--line)}
+.history-row{display:grid;grid-template-columns:56px minmax(0,1.55fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 12px;gap:14px;align-items:center;border:0;border-bottom:1px solid var(--line);border-radius:0;min-height:90px;padding:15px 12px;background:transparent}
+.history-row:hover{background:var(--bg)}
+.history-row .history-name{text-align:left}
+.history-row .history-name small{display:none}
+.history-row .history-type{width:53px;height:53px}
+.history-row .chip{justify-self:start}
+.history-source,.history-date{font-size:14px;color:var(--muted);text-align:left;overflow-wrap:anywhere}
+.history-panel .empty{padding:40px 16px}
+/* Restaurant-ready allergy card: generous type, warm paper, and a scannable ingredient list. */
+.culinary-passport{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr);gap:24px;align-items:start}
+.passport-preview{min-width:0}
+.passport-card{margin:0;padding:0;background:var(--surface);color:var(--ink);border:1px solid #E2C6B9;border-radius:25px;overflow:hidden;box-shadow:0 15px 42px #492B2510;min-width:0}
+/* The site header has a fixed height. This nested header must grow with every
+   translated title and optional profile name; never inherit the navbar height. */
+.passport-card .passport-top{height:auto;min-height:0;background:#F9D9C9;color:var(--ink);padding:24px 28px;display:flex;align-items:center;justify-content:space-between;gap:20px;border-bottom:1px dashed #C98F79}
+.passport-top-copy{min-width:0;flex:1}
+.passport-logo{font:700 24px/1 var(--display);color:#A44335;display:inline-block;margin-bottom:12px;letter-spacing:-.035em}
+.passport-logo span{color:#A44335}
+.passport-card h2{font:700 clamp(28px,2.6vw,38px)/1.14 var(--display);color:var(--ink);margin:0;letter-spacing:-.035em;overflow-wrap:anywhere;text-wrap:balance}
+.passport-name{display:block;margin-top:9px;font-size:14px;line-height:1.4;overflow-wrap:anywhere;color:#634438}
+.passport-illustration{position:relative;display:grid;place-items:center;width:90px;height:90px;background:#FFF1E4;border:1px solid #E6B8A4;border-radius:50%;flex:none;transform:rotate(-8deg)}
+.passport-plate{width:49px;height:49px;border:2px solid #A44335;border-radius:50%;display:grid;place-items:center;background:#FFFDFA;box-shadow:inset 0 0 0 4px #FFF1E4;position:relative}
+.passport-heart{color:#A44335;font-size:24px;line-height:1;transform:rotate(8deg)}
+.passport-fork,.passport-knife{position:absolute;background:#A44335;width:2px;height:36px;border-radius:3px;top:27px}
+.passport-fork{left:11px}.passport-fork:before{content:"";position:absolute;width:7px;height:14px;border:1.5px solid #A44335;border-top:0;border-radius:0 0 4px 4px;left:-2.5px;top:-6px}
+.passport-knife{right:11px}.passport-knife:before{content:"";position:absolute;height:18px;width:6px;border-radius:6px 1px 1px 6px;left:-4px;top:-3px;background:#A44335}
+.passport-body{padding:24px 28px 23px}
+.passport-card h3{font-family:"DM Sans",system-ui,sans-serif;letter-spacing:-.015em;font-size:19px;line-height:1.35;margin:0 0 13px;color:var(--ink)}
+.passport-avoid h3{font-size:18px}
+.passport-allergens{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.passport-allergens>li:last-child:nth-child(odd){grid-column:1/-1}
+.passport-allergen{display:flex;gap:11px;align-items:flex-start;min-width:0;padding:14px 12px;background:#FFF3E9;border:1px solid #EACABD;border-radius:15px}
+.passport-alert{flex:none;display:grid;place-items:center;border-radius:50%;width:29px;height:29px;background:#A44335;color:#fff;font-weight:700;font-size:18px;line-height:1}
+.passport-allergen>div{min-width:0;flex:1}
+.passport-allergen strong{display:block;font-size:17px;line-height:1.25;color:var(--ink);overflow-wrap:anywhere}
+.passport-allergen small{display:block;font-size:12.5px;color:#765B50;line-height:1.4;margin-top:4px;overflow-wrap:anywhere}
+.passport-allergen .passport-original{color:#8A3039;font-weight:700}
+.passport-check{background:#F7F1E8;border-radius:17px;padding:17px 18px;margin-top:19px}
+.passport-check h3{display:flex;gap:9px;align-items:center;font-size:16px;margin-bottom:10px}
+.passport-check h3 .icon{color:#A44335}
+.passport-check ul{margin:0;padding:0 0 0 19px;display:grid;gap:6px;color:var(--ink);font-size:15px;line-height:1.45}
+.passport-check li::marker{color:#A44335}
+.passport-end{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:17px;padding-top:14px;border-top:1px solid var(--line)}
+.passport-end p{font-size:14px;line-height:1.45;color:var(--muted);font-weight:700}
+.passport-love{font-size:20px;line-height:1;color:#A44335}
+.passport-translation-review{margin:13px 0 0!important;background:#FCECC8;color:#654313!important;border-radius:10px;padding:9px 11px!important;font-size:12px!important;line-height:1.4!important;border:0!important;overflow-wrap:anywhere}
+.passport-empty{padding:15px 0;text-align:center;color:var(--muted)}
+.passport-empty strong{font-size:20px;color:var(--ink)}.passport-empty p{margin:8px 0 18px;font-size:15px;color:var(--muted)}
+.passport-controls h2{font-size:25px;margin:0 0 7px}
+.passport-control-intro{font-size:15px;color:var(--muted);margin-bottom:21px}
+.passport-controls .field{margin-bottom:17px}
+.passport-name-toggle{display:flex;align-items:flex-start;gap:10px;padding:13px 12px;border:1px solid var(--line);border-radius:13px;cursor:pointer}
+.passport-name-toggle input{width:19px;height:19px;margin:2px 0 0;accent-color:#A44335;flex:none}
+.passport-name-toggle strong{display:block;font-size:14px;line-height:1.3}
+.passport-name-toggle small{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+.passport-controls .passport-actions{display:grid;grid-template-columns:1fr;gap:11px;margin-top:19px}
+.passport-actions .primary{display:flex;align-items:center;justify-content:center;gap:9px;min-height:51px;font-size:15px}
+.passport-share-row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.passport-share-row button{min-width:0;min-height:48px;font-size:13px;padding:10px 6px;overflow-wrap:anywhere}
+.passport-actions button:disabled{cursor:not-allowed;opacity:.5}
+.passport-edit{text-align:center;min-height:42px}
+.passport-control-note{margin:18px 0 0;padding-top:16px;border-top:1px solid var(--line);display:flex;gap:9px;align-items:flex-start;color:var(--muted);font-size:12px;line-height:1.55}
+.passport-control-note .icon{width:22px;height:22px;flex:none;color:#A44335}
+.passport-present-dialog{width:min(820px,calc(100% - 48px));max-width:none;max-height:calc(100dvh - 48px);padding:16px;background:#FBF5ED;border:1px solid var(--line);border-radius:24px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.passport-dialog-bar{display:flex;justify-content:space-between;align-items:center;padding:0 4px 12px;gap:12px;position:sticky;top:-16px;background:#FBF5ED;z-index:1}
+.passport-dialog-bar strong{font-size:15px}
+.passport-close{font-size:24px;line-height:1;width:44px;height:44px;padding:0;flex:none}
+.passport-present-dialog .passport-card{box-shadow:none;border-radius:20px}
+.passport-present-dialog .passport-card h2{font-size:clamp(28px,3.1vw,38px)}
+@media screen and (min-width:721px){
+ .passport-present-dialog .passport-card .passport-top{padding:22px 26px}
+ .passport-present-dialog .passport-body{padding:22px 26px}
+ /* Three short allergen names get a balanced single row; long names can wrap. */
+ .passport-present-dialog .passport-allergens:has(>li:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+ .passport-present-dialog .passport-allergens:has(>li:nth-child(3):last-child)>li{grid-column:auto}
+}
+@media screen and (min-width:721px) and (max-height:760px){
+ .passport-present-dialog{max-height:calc(100dvh - 24px);padding:12px}
+ .passport-dialog-bar{top:-12px}
+ .passport-present-dialog .passport-card .passport-top{padding:16px 24px}
+ .passport-present-dialog .passport-card h2{font-size:32px}
+ .passport-present-dialog .passport-illustration{width:76px;height:76px}
+ .passport-present-dialog .passport-body{padding:18px 24px}
+ .passport-present-dialog .passport-check{margin-top:14px;padding:14px 16px}
+ .passport-present-dialog .passport-end{margin-top:14px;padding-top:12px}
+}
+.passport-card-many .passport-allergen{break-inside:avoid}
+@media print{
+ body:has(#passport-output){background:#fff!important;color:#492B25!important}
+ body:has(#passport-output) .app-header,body:has(#passport-output) .mobile-nav,body:has(#passport-output) footer,body:has(#passport-output) .cloud-banner,body:has(#passport-output) .passport-page-title,body:has(#passport-output) .passport-controls,body:has(#passport-output) #toast,body:has(#passport-output) .passport-present-dialog{display:none!important}
+ body:has(#passport-output) .shell,body:has(#passport-output) main,body:has(#passport-output) #content,body:has(#passport-output) .culinary-passport{display:block!important;margin:0!important;padding:0!important;width:100%!important;max-width:none!important;min-height:0!important}
+ #passport-output .passport-card{box-shadow:none;max-width:170mm;margin:0 auto;border:1.5px solid #765B50;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ #passport-output .passport-top{break-after:avoid}
+ #passport-output .passport-avoid h3,#passport-output .passport-check h3{break-after:avoid}
+ #passport-output .passport-allergen,#passport-output .passport-check,#passport-output .passport-end{break-inside:avoid}
+ #passport-output button{display:none!important}
+}
+
+.profile-account+ .page-title,.profile-account+.page-title+.panel{max-width:990px;margin-inline:auto}
+.profile-account{max-width:990px;margin-inline:auto}
+.profile-account input{min-width:0}
+.allergen-grid{gap:12px}
+.allergen-toggle{color:var(--ink);font-weight:700}
+#custom-form{display:flex;align-items:end;gap:10px}
+#custom-form .field{flex:1;margin:0;min-width:0}
+#custom-form button{white-space:nowrap}
+.personal-workspace{max-width:1320px}
+.personal-intro h1{font:700 clamp(36px,3.2vw,46px)/1.12 var(--display);color:var(--ink)}
+.personal-grid{grid-template-columns:minmax(0,1.58fr) minmax(0,1fr);grid-template-areas:"identity circle" "allergens preferences" "activity security";gap:22px}
+.personal-identity{background:var(--peach);border:0;box-shadow:none}
+.identity-content{margin:0;padding:26px;display:grid;grid-template-columns:112px 1fr;column-gap:23px;align-items:center}
+.identity-heading{grid-row:1/3;display:contents}
+.identity-avatar{grid-row:1/3;grid-column:1;align-self:center;width:105px;height:105px;border:3px solid var(--surface);outline:2px solid var(--forest);box-shadow:none}
+.identity-name{grid-column:2;margin:0 0 8px;min-width:0}
+.identity-name h2{font:700 37px/1.05 var(--display)}
+.identity-active{grid-column:2;grid-row:2;justify-self:start;background:var(--surface);color:var(--ink);margin:0;font-size:12px}
+.identity-active>span{background:var(--forest)}
+.identity-actions{grid-column:2;margin-top:16px}
+.identity-actions button{white-space:normal}
+.identity-stats{grid-column:1/-1;border-color:#E4C0AF;margin-top:20px}
+.identity-stats strong{color:var(--ink)}
+.identity-stats>div+div{border-color:#E4C0AF}
+.theme-peach{background:#EEA18A!important;color:#492B25!important}
+.theme-sand{background:#F2CD85!important;color:#492B25!important}
+.theme-plum{background:#492B25!important;color:#fff!important}
+.theme-lavender{background:#E3D6E8!important;color:#492B25!important}
+.circle-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-height:340px}
+.circle-select.person-select{display:flex;flex-direction:column;justify-content:center;gap:7px;align-items:center;text-align:center;min-height:131px;padding:12px 8px;background:var(--bg);color:var(--ink)}
+.circle-select .personal-avatar{width:46px;height:46px;border:2px solid transparent}
+.circle-select.person-select.active{background:var(--peach);border-color:var(--coral);box-shadow:none}
+.circle-select.active .personal-avatar{outline:2px solid var(--forest);outline-offset:2px}
+.circle-person-info{flex:0;min-width:0;text-align:center}
+.circle-person-info small{font-size:11px;line-height:1.3;color:var(--muted);display:block}
+.circle-check{display:none}
+.personal-add{background:var(--surface);border:1px solid var(--line);border-radius:15px}
+.personal-setting:hover:not(.setting-static),.personal-scan:hover{background:var(--bg)}
+.profile-limit{background:var(--peach);color:var(--ink)}
+.personal-dialog{background:var(--surface)}
+.personal-dialog::backdrop,dialog::backdrop{background:#38221E80}
+.avatar-choice-label:has(input:checked){border-color:var(--forest);background:var(--peach)}
+.avatar-choice-label:has(input:focus-visible){outline-color:var(--forest)}
+.personal-switch input:checked+span{background:var(--forest);border-color:var(--forest)}
+.personal-switch input:focus-visible+span{outline-color:var(--forest)}
+.personal-dialog input:not([type=radio]),.personal-dialog select,.personal-add input,.personal-add select{border-color:var(--line)}
+/* Sign in / onboarding: photographic split on desktop, focused form on mobile. */
+.account-auth{max-width:none;grid-template-columns:1fr 1fr;gap:0;align-items:stretch;min-height:650px;background:var(--surface);border-radius:27px;overflow:hidden;border:1px solid var(--line)}
+.account-story{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:14px;padding:42px;color:var(--vanilla);min-height:650px;background:var(--deep);border-radius:0;isolation:isolate;overflow:hidden}
+.account-story::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#38221Efa 0%,#38221E9b 38%,#38221E12 78%);z-index:-1}
+.account-story-image{position:absolute;inset:0;max-height:none;min-height:0;height:100%;margin:0;border-radius:0;z-index:-2}
+.account-story-image img{width:100%;height:100%;object-fit:cover}
+.account-story .account-mark{position:absolute;left:42px;top:34px;color:var(--vanilla);font:700 36px/1 var(--display)}
+.account-story .account-mark span{color:var(--vanilla)}
+.account-story h1{font:700 clamp(40px,4vw,57px)/1.08 var(--display);margin:0;color:var(--vanilla)}
+.account-story p{color:var(--vanilla);font-size:15px}
+.account-story .account-story-foot{font-size:12px;opacity:.94}
+.auth-panel{padding:42px clamp(25px,4vw,65px);border:0;border-radius:0;background:var(--surface);display:flex;flex-direction:column;justify-content:center}
+.auth-panel h1{font:700 clamp(33px,3.2vw,45px)/1.12 var(--display);margin:20px 0 7px}
+.auth-panel .back-link{align-self:flex-start}
+.auth-panel .auth-form{margin:12px 0}
+.auth-panel .auth-links{display:grid;gap:10px;justify-items:center;margin:15px 0}
+.auth-panel .guest-entry{margin-top:8px}
+.account-notice{background:var(--peach);border-color:var(--line);color:var(--ink)}
+.welcome-culinary{display:grid;grid-template-columns:1.1fr 1fr;align-items:stretch;gap:30px;max-width:1100px;margin:auto}
+.welcome-photo{min-height:530px;border-radius:25px;position:relative;isolation:isolate;overflow:hidden;color:var(--vanilla);display:flex;align-items:end;padding:32px}
+.welcome-photo img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover}
+.welcome-photo::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#38221Eee,transparent 75%)}
+.welcome-photo h1{font:700 48px/1.1 var(--display);margin:0;color:var(--vanilla)}
+.welcome-message{display:grid;align-content:center;gap:15px}
+.welcome-message h2{font:700 40px/1.12 var(--display);margin:0}
+.welcome-message p{color:var(--muted)}
+.welcome-message .text-link{text-align:center}
+#toast{background:var(--deep)}
+/* Tablet and mobile: same hierarchy and approved compact bottom navigation. */
+@media(max-width:1000px){
+ .app-header{gap:12px;padding:0 24px}.brand{font-size:32px}#navigation button{font-size:13px;padding:10px 11px}
+ .culinary-home{grid-template-columns:minmax(0,1.65fr) minmax(255px,1fr);gap:16px}
+ .culinary-hero-copy{padding:22px 19px}.culinary-hero h2{font-size:32px}.culinary-hero p{font-size:13px}
+ .culinary-tiles{gap:8px}.culinary-tile{padding:12px}.culinary-tile small{font-size:11px}
+ .travel-cta{white-space:normal;max-width:130px}
+ .personal-grid{gap:16px}.identity-content{grid-template-columns:78px 1fr;gap:14px;padding:22px}.identity-avatar{width:75px;height:75px;font-size:28px}.identity-name h2{font-size:31px}
+ .circle-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:800px){
+ .app-header{height:72px;padding:0 19px;gap:12px}
+ .brand{font-size:33px;gap:8px}.brand .brand-mark{height:34px;width:34px;border-radius:11px}
+ #navigation{display:none}.profile-btn{display:flex;border:1px solid var(--line);padding:4px 8px 4px 4px;background:var(--surface);min-width:0;gap:7px}
+ .profile-btn .avatar{height:34px;width:34px}.account-header-copy{display:block;min-width:0}.account-header-copy strong{font-size:12px;max-width:100px}.account-header-copy small{display:none}.profile-btn .chev{display:block;font-size:18px}
+ #content{padding:18px 20px 25px}
+ .culinary-home{display:grid;grid-template-columns:1fr;grid-template-rows:auto;grid-template-areas:"intro" "hero" "shortcuts" "recent" "travel" "profile";gap:19px}
+ .culinary-home .home-intro h1{font-size:clamp(30px,7.8vw,39px);margin-bottom:5px}
+ .culinary-home .home-intro p{font-size:14px}
+ .culinary-hero{display:flex;min-height:246px;isolation:isolate;border-radius:23px;align-items:end}
+ .culinary-hero img{position:absolute;inset:0;z-index:-2;min-height:0;width:100%;height:100%;object-fit:cover}
+ .culinary-hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#38221Eeb 0%,#38221E99 34%,#38221E09 90%)}
+ .culinary-hero-copy{padding:20px;gap:9px;width:100%}
+ .culinary-hero h2{font-size:30px;max-width:19ch}
+ .culinary-hero p{display:none}
+ .culinary-hero .hero-action{min-height:44px;padding:9px 15px;font-size:14px;margin-top:2px}
+ .culinary-shortcuts h2,.culinary-recent h2{font-size:20px;margin:0 0 12px}
+ .culinary-tiles{gap:8px;grid-template-columns:repeat(4,minmax(0,1fr))}
+ .culinary-tile{min-height:89px;align-items:center;justify-content:center;gap:8px;padding:8px 4px;text-align:center;border-radius:17px}
+ .culinary-tile .tile-symbol{height:38px;width:38px;margin:0;border-radius:12px}.culinary-tile .tile-arrow,.culinary-tile small{display:none}
+ .culinary-tile strong{font-size:11.5px;line-height:1.2}.culinary-tile .icon{transform:scale(.87)}
+ .culinary-recent .recent-panel{padding:0;background:transparent;border:0}
+ .culinary-recent .side-head{margin-bottom:3px}.culinary-recent .side-head h2{margin:0}
+ .mini-row{padding:10px 0}.mini-icon{width:45px;height:45px}.mini-copy strong{font-size:14px}
+ .culinary-travel{padding:16px;gap:11px;min-height:82px;border-radius:20px}
+ .culinary-travel .travel-icon{height:44px;width:44px;border-radius:13px}.culinary-travel strong{font-size:16px}.culinary-travel small{font-size:12px}
+ .travel-cta{font-size:0;background:transparent;border:0;padding:0}.travel-cta::after{content:"→";font-size:22px;color:var(--forest)}
+ .culinary-person{padding:19px}
+ .culinary-task .task-return{margin-bottom:9px}.task-title h1{font-size:34px}.task-title p{font-size:14px;margin-bottom:18px}
+ .culinary-task .task-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:17px}
+ .culinary-task .task-tab{padding:8px 3px;min-height:42px;font-size:11px;justify-content:center;gap:3px;white-space:normal}
+ .culinary-task .task-tab .icon{display:none}
+ .culinary-task .task-body,.culinary-task .task-body:has(.result:not(:empty)){grid-template-columns:minmax(0,1fr);gap:16px}
+ .culinary-task .task-side{display:none}
+ .culinary-task .scanner-panel{padding:16px;border-radius:20px}
+ .culinary-task .scanner-heading h2{font:700 26px/1.12 var(--display)}
+ .culinary-task .capture-photo,.culinary-task .barcode-art{height:220px}
+ .culinary-task .capture-illustration{min-height:210px;padding:12px}
+ .culinary-task .capture-illustration img{max-height:190px}
+ .culinary-task .capture-content,.culinary-task .barcode-stage{grid-template-columns:1fr;gap:10px}
+ .culinary-task .barcode-art{grid-column:auto}
+ .culinary-task .capture-primary,.culinary-task .capture-upload{font-size:14px}
+ .culinary-task .result .panel{padding:16px}
+ .choose-grid{grid-template-columns:1fr;gap:11px}.choose-card{padding:15px;min-height:94px}.choose-card .tile-symbol{width:53px;height:53px}.choose-card strong{font-size:18px}
+ .page-title h1,.personal-intro h1{font-size:36px}.page-title p{font-size:14px}
+ .history-panel{padding:16px}
+ .history-table-head,.history-source,.history-date{display:none}
+ .history-row{display:flex;min-height:75px;gap:8px;padding:11px 0}.history-row .history-name small{display:block}
+ .history-row .history-type{width:42px;height:42px}
+ .history-row .chip{font-size:10px;padding:5px 8px;max-width:95px}
+ .history-metrics{margin-bottom:17px}
+ .culinary-passport{grid-template-columns:1fr;gap:16px}
+ .passport-card .passport-top{padding:20px;gap:12px}
+ .passport-card h2{font-size:30px}
+ .passport-logo{font-size:22px;margin-bottom:8px}
+ .passport-illustration{width:64px;height:64px}
+ .passport-plate{height:37px;width:37px;box-shadow:inset 0 0 0 3px #FFF1E4}
+ .passport-heart{font-size:19px}
+ .passport-fork,.passport-knife{height:25px;top:20px}.passport-fork{left:7px}.passport-knife{right:7px}
+ .passport-fork:before{width:5px;height:10px;left:-1.5px;top:-4px}.passport-knife:before{width:4px;height:12px;left:-2px;top:-2px}
+ .passport-body{padding:19px}
+ .passport-allergens{grid-template-columns:1fr;gap:8px}
+ .passport-allergen{padding:12px}
+ .passport-allergen strong{font-size:16px}
+ .passport-check{padding:14px;margin-top:15px}
+ .passport-check ul{font-size:14px}
+ .passport-end{margin-top:13px;padding-top:12px}
+ .passport-page-title p{max-width:42ch}
+ .passport-present-dialog{width:calc(100% - 20px);max-height:calc(100dvh - 20px);padding:10px}
+ .passport-dialog-bar{top:-10px}
+ .passport-present-dialog .passport-card h2{font-size:clamp(25px,6vw,30px)}
+ .passport-controls{padding:20px}
+ .personal-grid{grid-template-columns:1fr;grid-template-areas:"identity" "allergens" "circle" "preferences" "activity" "security";gap:15px}
+ .personal-grid>.panel{padding:18px;border-radius:20px}
+ .identity-content{grid-template-columns:70px 1fr;padding:18px;gap:11px}
+ .identity-avatar{width:66px;height:66px;font-size:27px}
+ .identity-name h2{font-size:28px}.identity-active{font-size:10px}
+ .identity-actions{grid-column:1/-1;grid-template-columns:1fr 1.25fr;margin-top:11px;gap:8px}
+ .identity-actions button{font-size:13px;padding:10px 8px}
+ .identity-stats{margin-top:5px;padding-top:12px}
+ .circle-list{grid-template-columns:repeat(3,minmax(0,1fr));max-height:280px}
+ .circle-select.person-select{min-height:112px;padding:10px 4px;border-radius:15px}.circle-select .personal-avatar{width:43px;height:43px}.circle-person-info strong{font-size:13px}.circle-person-info small{font-size:10px}
+ .account-auth{display:block;border:0;background:transparent;min-height:0;overflow:visible}
+ .account-story{display:none}
+ .auth-panel{border-radius:22px;border:1px solid var(--line);padding:22px;background:var(--surface)}
+ .auth-panel h1{font-size:35px}
+ .welcome-culinary{display:grid;grid-template-columns:1fr;gap:21px}
+ .welcome-photo{min-height:300px;padding:22px}
+ .welcome-photo h1{font-size:35px}.welcome-message h2{font-size:30px}
+ .mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:10;padding:5px 12px max(6px,env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line);box-shadow:none}
+ .mobile-nav button{font-size:11px;min-height:60px;gap:4px;border-radius:15px;display:flex;align-items:center;flex-direction:column;justify-content:center;background:transparent;color:var(--muted);font-weight:400}
+ .mobile-nav button.selected{color:var(--forest);font-weight:700;background:var(--peach)}
+ .mobile-nav .scan-nav{color:var(--forest);font-weight:700}
+ .mobile-nav .scan-nav .icon{box-sizing:content-box;background:var(--forest);color:white;padding:8px 12px;border-radius:12px}
+ .mobile-nav .scan-nav .icon::before{inset:8px 12px}.mobile-nav .scan-nav .icon::after{top:18px;left:16px;right:16px}
+ .mobile-nav .scan-nav.selected{background:transparent}
+ footer{margin:0 20px;padding:15px 0 100px;font-size:11px}
+ #toast{bottom:88px}
+}
+@media(max-width:360px){
+ #content{padding:15px 14px 20px}.app-header{height:64px;padding:0 14px}
+ .brand{font-size:29px}.profile-btn .account-header-copy strong{max-width:72px}
+ .culinary-hero{min-height:209px}.culinary-hero-copy{padding:17px}.culinary-hero h2{font-size:27px}
+ .culinary-home{gap:15px}.culinary-tile strong{font-size:10.5px}
+ .culinary-task .task-tab{font-size:10px}.culinary-task .barcode-form,.barcode-entry,.dish-entry{grid-template-columns:1fr}
+ #custom-form{flex-direction:column;align-items:stretch}.personal-grid>.panel{padding:14px}
+ .profile-limit{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+/* Keep the task switcher compact on wide screens; mobile has four equal tabs. */
+@media(min-width:801px){
+ .culinary-task .task-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch}
+ .culinary-task .task-tab{width:auto;min-width:0;justify-content:center}
+}
+.account-story-image{background:var(--deep)}
+.account-story-image img{max-height:none}
+#result{scroll-margin-top:calc(var(--header-height,88px) + 16px)}
+
+/* Dining Explorer · restaurant planning and menu evidence. */
+.dining-entry .scanner-heading{margin-bottom:18px}
+.dining-source-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:20px}
+.dining-source{display:flex;align-items:center;gap:12px;text-align:left;min-width:0;padding:15px 13px;background:var(--surface);border:1px solid var(--line);border-radius:16px;color:var(--ink)}
+.dining-source.active{border-color:var(--forest);background:var(--peach)}
+.dining-source .icon{flex-shrink:0;color:var(--forest)}
+.dining-source strong,.dining-source small{display:block}
+.dining-source strong{font-size:14px;line-height:1.3}
+.dining-source small{font-size:11px;margin-top:4px;color:var(--muted)}
+.dining-find{padding:18px;background:var(--bg);border:1px solid var(--line);border-radius:18px;margin:0 0 20px}
+.dining-find h3{font-size:18px;margin:0 0 14px}
+.dining-find .field label,#menu-form .field label{display:block;margin-bottom:6px}
+#dining-source-url + button{margin-top:9px}
+#dining-import-status,#restaurant-search-status{color:var(--forest);font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+#menu-form textarea{min-height:130px}
+#menu-form .review-check{margin:12px 0}
+.dining-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 6px}
+.dining-stat{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px 11px;min-width:0}
+.dining-stat strong,.dining-stat span{display:block}
+.dining-stat strong{font:700 29px/1 var(--display)}
+.dining-stat span{font-size:11px;font-weight:600;margin-top:7px;line-height:1.3;color:var(--muted)}
+.dining-stat.possible{background:var(--amberbg)}
+.dining-stat.listed{background:var(--redbg)}
+.dining-stat.listed strong{color:var(--red)}
+.dining-stat.unconfirmed{background:#F1EADF}
+.dining-filters{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.dining-filters button{font-size:11px;padding:8px 10px;min-height:38px;border-radius:20px}
+.dining-filters button.active{background:var(--forest);color:white;border-color:var(--forest)}
+.menu-item{background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:14px;min-width:0}
+.menu-item .result-head{gap:8px;align-items:flex-start}
+.menu-item h3{font-size:17px;overflow-wrap:anywhere}
+.menu-item[data-menu-state=listed]{border-left:4px solid var(--red)}
+.menu-item[data-menu-state=possible]{border-left:4px solid #C69239}
+.menu-item[data-menu-state=unconfirmed]{border-left:4px solid #B2A18E}
+@media(max-width:800px){
+ .dining-source{flex-direction:column;align-items:flex-start;gap:8px;padding:14px}
+ .dining-source small{font-size:11px}
+ .dining-find{padding:14px}
+ .dining-stat{padding:12px 8px}
+ .dining-stat strong{font-size:25px}
+ .dining-stat span{font-size:10px}
+ .menu-item .result-head{flex-wrap:wrap}
+}
+
+/* Grounded restaurant result: compact source review in the existing theme. */
+.dining-found{display:grid;gap:6px;padding:16px;margin-top:12px;border:1px solid var(--line,#d9ded8);border-radius:16px;background:var(--surface,#fff)}
+.dining-found>strong{font-size:18px;color:var(--forest)}
+.dining-found>span,.dining-found>p{font-size:13px;color:var(--muted,#68756e);margin:0}
+.dining-citations{display:grid;gap:8px;margin:8px 0;font-size:13px;overflow-wrap:anywhere}
+.dining-citations a{color:var(--forest);text-decoration:underline;text-underline-offset:3px}
+#restaurant-search-status:not(:empty){margin:10px 0;font-size:14px;line-height:1.45}
+/* Dining Explorer: branch-aware restaurant suggestions */
+.restaurant-autocomplete{position:relative;min-width:0}
+.restaurant-search-input{position:relative;display:flex;align-items:center}
+.restaurant-search-input>.icon{position:absolute;left:13px;color:var(--accent);pointer-events:none}
+.restaurant-search-input input{padding-left:42px!important;min-width:0;width:100%}
+.restaurant-options{display:grid;gap:0;margin-top:6px;border:1px solid var(--line);border-radius:14px;background:var(--surface,#fffdfa);overflow:auto;max-height:320px;box-shadow:0 8px 20px #3c211614}
+.restaurant-options[hidden],.restaurant-selected[hidden]{display:none!important}
+.restaurant-option{display:flex;align-items:center;gap:12px;padding:13px 12px;cursor:pointer;min-height:64px;border-bottom:1px solid var(--line)}
+.restaurant-option:last-child{border-bottom:0}
+.restaurant-option:hover,.restaurant-option[aria-selected=true]{background:#fbe4d9}
+.restaurant-pin{display:grid;place-items:center;flex:0 0 36px;height:36px;border-radius:12px;background:#fbe4d9;color:#943f30;font-size:23px;font-weight:700}
+.restaurant-option>span:last-child{min-width:0;display:grid;gap:3px}
+.restaurant-option strong{font-size:14px;line-height:1.3;overflow-wrap:anywhere}
+.restaurant-option small{font-size:12px;color:var(--muted);line-height:1.4;overflow-wrap:anywhere}
+.restaurant-near-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:6px}
+.restaurant-near{font:inherit;font-weight:700;font-size:13px;padding:6px 0;min-height:40px;border:0;background:transparent;color:var(--accent,#943f30);text-align:left}
+.restaurant-near-row a{font-size:11px;color:var(--muted);text-decoration:underline}
+.restaurant-status{font-size:12px!important;color:var(--muted);line-height:1.5;margin:4px 0 0!important;min-height:19px}
+.restaurant-field-note{font-weight:400;font-size:12px;color:var(--muted)}
+.restaurant-selected{font-size:12px;line-height:1.5;padding:9px 11px;background:#f2eee0;border-radius:9px;margin-top:7px;color:#4f5843;overflow-wrap:anywhere}
+.restaurant-search-input>.icon-search{width:21px;height:21px;background:none;color:var(--forest);mask:none;-webkit-mask:none;display:block}
+.restaurant-search-input>.icon-search::before{content:"";position:absolute;left:2px;top:2px;width:11px;height:11px;border:2px solid currentColor;border-radius:50%}
+.restaurant-search-input>.icon-search::after{content:"";position:absolute;left:14px;top:14px;width:7px;height:2px;border-radius:3px;background:currentColor;transform:rotate(45deg);transform-origin:left center}
+
+/* One-step restaurant menu results */
+.menu-manual{border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:0 0 14px;background:var(--surface)}
+.menu-manual>summary,.menu-raw>summary{font-weight:650;cursor:pointer;color:var(--forest);line-height:1.45}
+.menu-manual[open]>summary{margin-bottom:14px}
+.menu-description{font-size:14px;color:var(--muted);margin:6px 0;line-height:1.45}
+.menu-item .result-head>div{min-width:0;flex:1}
+.menu-item .result-head .chip{flex-shrink:0;white-space:normal;max-width:48%;text-align:center}
+.menu-item .menu-indicator-note{font-size:13px;margin:10px 0;color:var(--muted)}
+.menu-ask{background:var(--bg);padding:11px 13px;border-radius:11px;margin:12px 0 8px;font-size:13px;line-height:1.45}
+.menu-ask strong{display:block;margin-bottom:3px;color:var(--forest)}
+.menu-ask p{margin:0}
+.menu-evidence-note{font-size:13px;line-height:1.5;color:var(--muted);margin-bottom:14px}
+.dining-overview.no-profile{grid-template-columns:1fr}
+.menu-raw{margin:18px 0}
+.result-summary[hidden]{display:none!important}
+@media(max-width:620px){.menu-item .result-head{flex-direction:column}.menu-item .result-head .chip{max-width:100%;align-self:flex-start}.menu-description{font-size:13px}}
+.dining-filters[hidden]{display:none!important}
+.dining-citations details a{display:block;margin:6px 0}
+
+/* Device-first label reading: familiar Suvali colors, minimal controls. */
+.label-settings,.label-edit{border:1px solid #ddcfc3;border-radius:16px;padding:14px 16px;margin:14px 0;background:#fffdf9}
+.label-settings summary,.label-edit summary{cursor:pointer;font-weight:700;color:#492c23}
+.label-settings .field,.label-edit form{margin-top:12px}
+.label-fallback{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border:1px solid #e4cbbf;background:#fbede5;border-radius:14px;margin:12px 0 16px;font-size:.9rem}
+.label-fallback input{flex:0 0 auto;width:19px;height:19px;accent-color:#9e4030;margin-top:2px}
+.label-fallback strong,.label-fallback small{display:block}
+.label-fallback small{margin-top:4px;color:#6d5145;line-height:1.45}
+.label-processing{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin:12px 0;padding:14px 16px;background:#f7eee6;border-radius:14px;font-size:.9rem}
+.label-processing.hidden{display:none}
+.label-processing button{flex-shrink:0}
+.scanner-result-actions{margin:14px 0;display:grid;gap:7px}
+.scanner-result-actions button{justify-self:start}
+@media(max-width:600px){.label-processing{flex-wrap:wrap}.scanner-result-actions button{width:100%}}
+.scanner-more{margin:14px 0;border:1px solid #ddcfc3;border-radius:14px;padding:12px 14px}
+.scanner-more summary{font-weight:700;cursor:pointer}
+.scanner-more .evidence-detail{margin-top:10px}
+.scanner-inline-warning{margin:10px 0}
+
+/* Streamlined capture flows: actions first, optional controls on demand. */
+.scan-privacy{display:flex;align-items:flex-start;gap:9px;color:var(--muted);font-size:13px;line-height:1.45;margin:10px 0}
+.scan-privacy .icon{flex:0 0 auto;margin-top:1px}
+.culinary-task .label-settings{margin:10px 0 15px;padding:11px 14px;background:transparent}
+.culinary-task .label-settings .label-fallback{margin:10px 0 0}
+.culinary-task .capture-content{margin:0}
+.culinary-task .capture-card{margin-bottom:12px}
+.culinary-task #previewArea:not(:empty){margin:12px 0}
+.culinary-task #previewArea .preview{max-width:100%;max-height:260px;width:auto;object-fit:contain;margin:auto;border-radius:16px;display:block}
+.culinary-task .barcode-art{height:130px;background-size:auto 80%}
+.culinary-task .label-edit:not([open]),.culinary-task .menu-manual:not([open]){background:transparent}
+.culinary-task .meal-retry{display:flex;flex-wrap:wrap;gap:10px 18px;justify-content:space-between;margin-top:12px}
+.culinary-task .processing-card{background:var(--surface);padding:15px}
+.culinary-task .candidate .model-score{white-space:normal;text-align:right}
+.menu-profile-summary{margin:8px 0 12px;font-size:14px}
+.menu-profile-summary summary{cursor:pointer;font-weight:650;color:var(--forest)}
+.menu-profile-summary .coverage{margin:10px 0 0}
+#history-result:not(:empty){scroll-margin-top:calc(var(--header-height,88px) + 16px);margin-top:24px}
+#history-result .culinary-result{box-shadow:none}
+.scan-profile-quick{display:none;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;margin:0 0 12px;background:var(--surface);border:1px solid var(--line);border-radius:13px;font-size:13px}
+.scan-profile-quick strong{overflow-wrap:anywhere}
+@media(max-width:760px){
+ .scan-profile-quick{display:flex}
+ .culinary-task .barcode-art{height:100px}
+ .culinary-task #previewArea .preview{max-height:210px}
+}
+
+/* Evidence Check and Table Mode — inherit the existing Suvali palette. */
+.feature-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:20px 0}
+.feature-link{display:flex;align-items:center;gap:14px;text-align:left;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:16px;min-width:0;width:100%;cursor:pointer}
+.feature-link:hover{border-color:var(--forest);background:var(--leaf)}
+.feature-link>span:nth-child(2),.feature-heading>div{flex:1;min-width:0}
+.feature-link strong,.feature-link small,.table-person strong,.table-person small,.table-finding strong,.table-finding small{display:block;overflow-wrap:anywhere}
+.feature-link small,.table-person small,.table-finding small{font-size:13px;color:var(--muted);font-weight:400;margin-top:3px}
+.feature-heading{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.feature-heading h3,.feature-heading p{margin:0;overflow-wrap:anywhere}
+.feature-heading p{font-size:13px;color:var(--muted)}
+.feature-heading .tile-symbol,.feature-link .tile-symbol{flex:none;background:var(--peach);color:var(--forest)}
+.feature-context,.table-setup,.evidence-comparison{background:var(--leaf);border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 18px;min-width:0}
+.evidence-comparison{margin:16px 0}
+.evidence-comparison>.status{margin:12px 0}
+.evidence-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:10px;margin:12px 0}
+.evidence-row{padding:12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;min-width:0}
+.evidence-row-title{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;overflow-wrap:anywhere}
+.evidence-source-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.evidence-source-pair>div{background:var(--bg);border-radius:10px;padding:9px;display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-width:0}
+.evidence-source-pair small{color:var(--muted);font-size:12px;font-weight:700}
+.evidence-source-pair .chip,.table-finding .chip{white-space:normal;overflow-wrap:anywhere;line-height:1.2;text-align:center}
+.table-intro{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px;background:var(--leaf);border:1px solid var(--line);border-radius:16px;margin-bottom:16px}
+.table-intro h3,.table-intro p{margin:0}
+.table-intro p{font-size:13px;margin-top:4px}
+.table-intro .secondary{white-space:nowrap;flex:none;min-height:44px}
+.table-diners{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px;margin:12px 0}
+.table-diner{display:flex;flex-direction:column;gap:3px;min-width:0}
+.table-person{display:flex;align-items:center;gap:9px;color:var(--ink);text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:10px;width:100%;min-height:58px;cursor:pointer}
+.table-person.active{background:var(--peach);border-color:var(--forest)}
+.table-person>span:nth-child(2),.table-finding>div{flex:1;min-width:0}
+.table-avatar{display:grid;place-items:center;border-radius:50%;background:var(--peach);color:var(--forest);width:34px;height:34px;flex:none;font-size:12px;font-weight:700}
+.table-person.active .table-avatar{background:var(--surface)}
+.table-remove{align-self:flex-end;font-size:12px;min-height:34px}
+.table-add{border-top:1px solid var(--line);padding:12px 0;margin:8px 0}
+.table-add summary{cursor:pointer;color:var(--forest);font-weight:700}
+.table-add form{margin-top:14px}
+.table-add fieldset{border:0;margin:10px 0;padding:0;min-width:0}
+.table-add legend{font-weight:700;margin-bottom:8px}
+.table-checkboxes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.table-checkboxes label{display:flex;gap:7px;align-items:center;font-size:13px;min-height:40px;overflow-wrap:anywhere}
+.table-checkboxes input{width:18px;height:18px;accent-color:var(--forest);flex:none}
+.table-findings{display:grid;gap:6px;margin:12px 0}
+.table-finding{display:flex;align-items:center;gap:9px;background:var(--bg);border-radius:12px;padding:9px;min-width:0}
+.table-finding .chip{max-width:43%;flex:none}
+.table-dish h3{overflow-wrap:anywhere}
+.table-results .menu-ask p+p{margin-top:8px}
+@media(max-width:620px){.feature-links{grid-template-columns:1fr;gap:8px}.feature-link{padding:12px}.table-intro{align-items:flex-start;flex-direction:column}.table-intro button{width:100%}.table-setup,.evidence-comparison{padding:12px}.table-finding .chip{font-size:11px}.table-diners{grid-template-columns:1fr}.feature-heading{gap:8px}.feature-heading .text-link{white-space:nowrap}}
+
+/* Individual recognized ingredients, not a full-screen OCR dump. */
+.ingredient-register{margin:18px 0 14px;padding:16px;border:1px solid var(--line);border-radius:18px;background:var(--surface);min-width:0}
+.ingredient-register .feature-heading{margin-bottom:14px}
+.ingredient-tokens{list-style:none;padding:0;margin:0;display:flex;gap:8px;flex-wrap:wrap;align-items:stretch}
+.ingredient-token{min-width:0;max-width:100%;padding:9px 12px;border-radius:12px;background:var(--leaf);border:1px solid var(--line);font-size:14px;display:flex;flex-direction:column;gap:3px;overflow-wrap:anywhere}
+.ingredient-token>span{font-weight:650}
+.ingredient-token small{font-size:11px;font-weight:600;line-height:1.35}
+.ingredient-token.has-match{color:var(--red);background:var(--redbg);border-color:#E2B8B9}
+.ingredient-token.has-advisory{color:var(--amber);background:var(--amberbg);border-color:#E5D19E}
+.ingredient-warnings{margin-top:14px;border-radius:13px;padding:12px;background:var(--amberbg);color:var(--amber)}
+.ingredient-warnings h4{font-size:14px;margin:0 0 6px;font-weight:750}
+.ingredient-warnings ul{margin:0;padding-left:20px;display:grid;gap:5px;font-size:13px;overflow-wrap:anywhere}
+.ingredient-source{margin-top:13px}
+.ingredient-source .text-link{margin-top:8px}
+@media(max-width:620px){.ingredient-register{padding:12px}.ingredient-token{font-size:13px;padding:8px 10px}.ingredient-tokens{gap:6px}}
+
+/* An actionable allergy warning appears before the ingredient evidence. */
+.allergen-action{display:grid;gap:5px;min-width:0;overflow-wrap:anywhere}
+.allergen-action .allergen-kicker{font-size:12px;font-weight:800;letter-spacing:.035em;text-transform:uppercase}
+.allergen-action strong{font-size:clamp(19px,2.25vw,28px);line-height:1.2}
+.allergen-action>span:not(.allergen-kicker),.allergen-evidence{font-size:14px;font-weight:500;line-height:1.5}
+.allergen-evidence{margin-top:4px}
+.history-recheck{margin:8px 0 12px;overflow-wrap:anywhere}
+
+/* Individual scan management: quiet desktop action, native-feeling touch reveal. */
+.history-entry{display:grid;grid-template-columns:minmax(0,1fr) 90px;align-items:stretch;gap:12px;border-bottom:1px solid var(--line)}
+.history-entry.hidden{display:none}
+.history-entry .history-row{border-bottom:0;min-width:0;width:100%}
+.history-table-head{grid-template-columns:2.1fr 1fr 1fr 1fr 90px}
+.history-delete{align-self:center;justify-self:end;display:flex;align-items:center;gap:6px;padding:8px 12px;min-height:40px;color:#913e32;background:transparent;border:1px solid var(--line);border-radius:12px;font-size:13px;font-weight:700}
+.history-delete:hover,.history-delete:focus-visible{background:#f9e2df;border-color:#a44735}
+.history-detail-delete{color:#a44735}
+.history-delete-dialog{width:min(420px,calc(100% - 36px));padding:26px;border:1px solid var(--line);border-radius:24px;background:var(--bg);color:var(--ink);box-shadow:0 18px 70px #42271f33}
+.history-delete-dialog::backdrop{background:#35282077}
+.history-delete-dialog h2{margin:12px 0 4px}
+.history-delete-dialog p{margin:8px 0}
+.delete-dialog-icon{display:grid;place-items:center;width:45px;height:45px;background:#f9dfdc;color:#a44735;border-radius:15px;font-weight:700}
+.barcode-next{margin:16px 0;border:1px solid var(--line);padding:16px;border-radius:16px;background:var(--bg)}
+.barcode-next p{margin:6px 0 12px}
+@media(max-width:760px){
+ .history-entry{display:block;position:relative;overflow:hidden;gap:0}
+ .history-entry .history-row{position:relative;z-index:1;background:var(--surface,#fffdf9);touch-action:pan-y;transition:transform .2s ease;padding-right:4px}
+ .history-entry .history-delete{position:absolute;right:0;top:0;bottom:0;width:88px;height:100%;border:0;border-radius:0;justify-content:center;align-items:center;background:#a44735;color:white;visibility:hidden}
+ .history-entry.swiped .history-row{transform:translateX(-88px)}
+ .history-entry.swiped .history-delete{visibility:visible}
+ .history-entry .history-row:hover{background:var(--surface,#fffdf9)}
+}
+@media(prefers-reduced-motion:reduce){.history-entry .history-row{transition:none}}
+
+/* Barcode-linked product memory: compact, warm, evidence-first. */
+.product-memory-action,.product-memory-panel{margin:18px 0;border:1px solid var(--line,#e9d7c9);border-radius:20px;padding:20px;background:#fffaf4}
+.product-memory-action h3,.product-memory-panel h3{margin:0 0 8px}
+.product-memory-action p{margin:6px 0 12px}
+.product-memory-row{border-top:1px solid #e8d6c7;padding:16px 0 8px;overflow-wrap:anywhere}
+.product-memory-row small{display:block;color:#75594b;margin:6px 0 10px}
+.product-memory-row .status{display:block;margin:12px 0}
+.product-memory-row .status p{font-size:.9rem;margin:6px 0 0}
+.product-memory-delete{color:#994438;flex-shrink:0}
+.product-memory-action .text-link{margin:8px 0 0}
+@media(max-width:640px){.product-memory-action,.product-memory-panel{padding:16px}.product-memory-row .result-head{gap:10px}.product-memory-row .result-head>div{min-width:0}}
+
+/* Opt-in shared product evidence, in the existing warm Suvali style. */
+.product-memory-action .community-share { margin: .65rem 0 0; width:100%; }
+.community-controls { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:.65rem; margin-top:.7rem; }
+.community-controls .secondary { width:auto; }
+.community-note { border:1px solid #e5c9b8; border-radius:14px; padding:12px 16px; background:#fdf1e7; margin:12px 0; }
+.community-note p, .product-memory-panel .note p { margin:.35rem 0 0; }
+
+/* Camera-first scanner. A single visual guide and primary action; quiet alternatives. */
+.camera-first{max-width:1160px;margin-inline:auto}
+.camera-first .scan-header{width:100%;max-width:640px;margin:0 auto 14px}
+.camera-first .task-title h1{font:700 clamp(30px,3vw,43px)/1.1 var(--display);letter-spacing:-.04em;margin:0 0 8px}
+.camera-first .scan-profile-quick{display:flex;align-items:center;justify-content:flex-start;gap:9px;border:0;background:transparent;padding:0;margin:0 0 13px;min-height:44px;font-size:13px}
+.scan-profile-icon{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;border-radius:50%;background:var(--peach);color:var(--forest)}
+.scan-profile-copy{display:flex;gap:2px;flex:1;min-width:0;flex-direction:column;line-height:1.2}
+.scan-profile-copy small{display:block;font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.camera-first .scan-profile-copy strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.camera-first .scan-profile-quick .text-link{flex:none;padding:8px 0 8px 8px;min-height:44px;font-size:13px}
+.camera-first .task-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0}
+.camera-first .task-tab{display:flex;flex-direction:column;gap:4px;padding:8px 4px;min-height:60px;justify-content:center;align-items:center;border:0;background:#EFE6DB;color:var(--muted);border-radius:14px;font-size:12px;line-height:1.1}
+.camera-first .task-tab .icon{display:inline-block;width:22px;height:22px;color:currentColor}
+.camera-first .task-tab.active{background:var(--forest);color:white}
+.camera-first .task-body{grid-template-columns:minmax(0,640px);justify-content:center;gap:18px}
+.camera-first .scanner-panel{padding:0;border:0;background:transparent;box-shadow:none;border-radius:0;min-width:0}
+.camera-first .capture-guide{display:grid;justify-items:center;align-content:center;gap:10px;min-height:228px;padding:24px 12px 17px;width:100%;color:#FDF5EE;background:radial-gradient(ellipse at 50% 0%,#4E3A32 0%,#302823 76%);border-radius:20px}
+.capture-guide-frame{width:min(72%,285px);height:124px;position:relative;display:grid;place-items:center}
+.guide-corner{position:absolute;width:28px;height:28px;border:2px solid #EEAF94;border-radius:7px}
+.guide-tl{top:0;left:0;border-right:0;border-bottom:0;border-bottom-left-radius:0;border-top-right-radius:0}
+.guide-tr{top:0;right:0;border-left:0;border-bottom:0;border-bottom-right-radius:0;border-top-left-radius:0}
+.guide-bl{bottom:0;left:0;border-right:0;border-top:0;border-top-left-radius:0;border-bottom-right-radius:0}
+.guide-br{bottom:0;right:0;border-left:0;border-top:0;border-top-right-radius:0;border-bottom-left-radius:0}
+.guide-barcode{width:79%;height:72%;border-radius:7px;padding:10px;background:#F7EFE8;position:relative}
+.guide-barcode::after{content:"";position:absolute;inset:12px;background:repeating-linear-gradient(90deg,#302823 0 3px,transparent 3px 5px,#302823 5px 7px,transparent 7px 11px,#302823 11px 15px,transparent 15px 19px,#302823 19px 20px,transparent 20px 25px)}
+.guide-scan-line{position:absolute;left:0;right:0;height:2px;top:50%;background:#EEAF94;box-shadow:0 0 12px #EEAF9460}
+.guide-subject{width:74px;height:74px;border:1px solid #FCE2D540;border-radius:23px;background:#FCE2D514;display:grid;place-items:center;color:#FCE2D5}
+.guide-subject .icon{transform:scale(1.8)}
+.capture-guide p{margin:0;text-align:center;font-size:13px;line-height:1.35;color:#F8E9DF}
+.camera-first .barcode-stage,.camera-first .capture-card{display:flex;flex-direction:column;gap:10px;align-items:stretch;background:transparent;padding:0;margin:0}
+.camera-first .capture-content{display:flex;flex-direction:column;gap:5px;margin:0}
+.camera-first .capture-primary{border:0;min-height:50px;border-radius:14px;font-size:16px;font-weight:700;background:var(--forest);color:white;padding:10px 12px;width:100%;text-align:center}
+.camera-first .capture-primary:hover{background:var(--forest);filter:brightness(.94)}
+.camera-first .capture-upload{color:var(--forest);background:transparent;border:0;width:auto;min-height:44px;padding:7px 8px;font-size:13px;border-radius:10px;align-self:center;box-shadow:none}
+.camera-first .capture-upload:hover{background:var(--peach)}
+.camera-first .barcode-alternatives{display:grid;grid-template-columns:1fr 1fr;align-items:start;justify-items:center;gap:4px 10px;margin:3px 0 0}
+.camera-first .barcode-alternatives #barcode-edit{width:auto;margin:0;padding:0;border:0;min-width:0;background:transparent}
+.camera-first .barcode-alternatives #barcode-edit summary{display:flex;align-items:center;justify-content:center;min-height:44px;color:var(--forest);font-size:13px;padding:7px 6px;text-align:center}
+.camera-first .barcode-alternatives #barcode-edit summary::before{content:"▦";font-size:20px;line-height:1;margin-right:7px}
+.camera-first .barcode-alternatives:has(#barcode-edit[open]) #barcode-edit{grid-column:1/-1;width:100%}
+.camera-first #barcode-edit[open] form{margin-top:0}
+.camera-first .barcode-entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.camera-first .barcode-entry .field{margin:0}
+.camera-first .label-settings,.camera-first .label-edit:not(#barcode-edit),.camera-first .menu-manual{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;margin:0;padding:0}
+.camera-first .label-settings summary,.camera-first .label-edit:not(#barcode-edit) summary,.camera-first .menu-manual summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--forest);padding:10px 0;min-height:42px;align-content:center}
+.camera-first .label-settings[open],.camera-first .label-edit[open]:not(#barcode-edit),.camera-first .menu-manual[open]{padding-bottom:13px}
+.camera-first .scan-privacy{font-size:11px;line-height:1.35;margin:0;color:var(--muted);gap:6px;align-items:center}
+.camera-first .scan-privacy .icon{width:18px;height:18px;transform:scale(.8);margin:0}
+.camera-first .scanner-foot{font-size:11px;font-weight:400;margin:8px 0 0;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;line-height:1.45}
+.camera-first .scanner-foot>span{max-width:none;flex:1 1 190px}
+.camera-first .scan-examples{font-size:11px;color:var(--forest)}
+.camera-first .scan-examples summary{cursor:pointer;min-height:32px;align-content:center}
+.camera-first .scan-examples button{padding:8px 0;font-size:12px}
+.camera-first .scan-link-context{margin:0 0 10px;background:var(--peach);border-radius:12px;padding:10px 12px;font-size:13px}
+.camera-first #previewArea:empty{display:none}
+.camera-first #previewArea:not(:empty){margin:0}
+.camera-first .scan-capture:has(#previewArea:not(:empty)) .capture-guide{display:none}
+.camera-first #previewArea .preview{display:block;max-height:300px;max-width:100%;width:auto;margin:auto;object-fit:contain;border-radius:16px}
+.camera-first .dining-source-switch{gap:6px;margin:0 0 10px}
+.camera-first .dining-source{justify-content:center;background:#EFE6DB;border-radius:12px;border:0;min-height:44px;padding:9px 8px;gap:7px}
+.camera-first .dining-source.active{background:var(--peach);box-shadow:inset 0 0 0 1px var(--forest)}
+.camera-first .dining-source strong{font-size:13px}
+.camera-first .dining-find{background:transparent;border:0;padding:3px 0 0;margin:0}
+.camera-first .dining-find .field{margin-bottom:10px}
+.camera-first .dining-find>.hint{margin:8px 0 0;font-size:12px}
+.camera-first .scan-table-intro{border:0;background:transparent;border-bottom:1px solid var(--line);border-radius:0;min-height:44px;margin:0;padding:6px 0;display:flex;gap:6px 12px;align-items:center;justify-content:space-between;font-size:12px;color:var(--muted)}
+.camera-first .scan-table-intro .text-link{font-size:12px;padding:8px 0;flex-shrink:0}
+.camera-first .feature-context,.camera-first .table-setup{margin-bottom:12px;padding:13px}
+.camera-first .processing-card,.camera-first .label-processing{margin:8px 0}
+@media(min-width:901px){
+ .camera-first:has(#result:not(:empty)) .scan-header{max-width:none}
+ .camera-first:has(#result:not(:empty)) .scan-header .task-tabs{max-width:640px}
+ .camera-first .task-body:has(.result:not(:empty)){grid-template-columns:minmax(0,1fr) minmax(0,1.32fr);align-items:start;gap:24px}
+}
+@media(max-width:900px){
+ .camera-first .task-body:has(.result:not(:empty)){grid-template-columns:minmax(0,640px)}
+}
+@media(max-width:800px){
+ .camera-first .scan-header{margin-bottom:11px}
+ .camera-first .task-title h1{font-size:clamp(28px,7.2vw,34px);margin-bottom:5px}
+ .camera-first .scan-profile-quick{margin-bottom:9px}
+ .camera-first .task-tab{min-height:55px;font-size:11px;gap:4px}
+ .camera-first .capture-guide{min-height:168px;padding:16px 10px 12px;gap:7px;border-radius:18px}
+ .camera-first .capture-guide-frame{height:98px;width:min(76%,260px)}
+ .camera-first .capture-guide p{font-size:12px}
+ .camera-first .capture-primary{font-size:15px;min-height:48px}
+ .camera-first .barcode-stage,.camera-first .capture-card{gap:8px}
+ .camera-first .scan-privacy{font-size:11px}
+ .camera-first #previewArea .preview{max-height:220px}
+ .camera-first[data-scan-kind="menu"] .capture-guide{min-height:140px}
+ .camera-first[data-scan-kind="menu"] .capture-guide-frame{height:82px}
+ .camera-first .scanner-foot{display:flex;flex-direction:row;align-items:center}
+}
+@media(max-width:365px),(max-height:690px) and (max-width:800px){
+ .camera-first .scan-header{margin-bottom:7px}
+ .camera-first .task-title h1{font-size:28px}
+ .camera-first .task-tab{min-height:51px}
+ .camera-first .capture-guide{min-height:132px;padding:10px 8px;gap:5px}
+ .camera-first .capture-guide-frame{height:76px}
+ .camera-first .guide-subject{width:55px;height:55px;border-radius:15px}
+ .camera-first[data-scan-kind="menu"] .capture-guide{min-height:110px}
+ .camera-first[data-scan-kind="menu"] .capture-guide-frame{height:61px}
+ .camera-first .barcode-entry{grid-template-columns:1fr}
+}

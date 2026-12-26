@@ -729,7 +729,7 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
 .camera-first .task-tab{display:flex;flex-direction:column;gap:4px;padding:8px 4px;min-height:60px;justify-content:center;align-items:center;border:0;background:#EFE6DB;color:var(--muted);border-radius:14px;font-size:12px;line-height:1.1}
 .camera-first .task-tab .icon{display:inline-block;width:22px;height:22px;color:currentColor}
 .camera-first .task-tab.active{background:var(--forest);color:white}
-.camera-first .task-body{grid-template-columns:minmax(0,640px);gap:18px}
+.camera-first .task-body{grid-template-columns:minmax(0,640px);justify-content:center;gap:18px}
 .camera-first .scanner-panel{padding:0;border:0;background:transparent;box-shadow:none;border-radius:0;min-width:0}
 .camera-first .capture-guide{display:grid;justify-items:center;align-content:center;gap:10px;min-height:228px;padding:24px 12px 17px;width:100%;color:#FDF5EE;background:radial-gradient(ellipse at 50% 0%,#4E3A32 0%,#302823 76%);border-radius:20px}
 .capture-guide-frame{width:min(72%,285px);height:124px;position:relative;display:grid;place-items:center}
