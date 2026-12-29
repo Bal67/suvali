@@ -4,8 +4,8 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#FFF4E8",
-  "theme_color": "#A44335",
+  "background_color": "#faf7f2",
+  "theme_color": "#903230",
   "description": "Investigate food ingredients and possible allergens with Amazon Nova and on-device tools.",
   "icons": [
     {

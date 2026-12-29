@@ -2,3 +2,28 @@ salad-bowl.jpg: "Salad bowl, Kiedrich" by Gerda Arendt, Wikimedia Commons, CC0 1
 https://commons.wikimedia.org/wiki/File:Salad_bowl,_Kiedrich.jpg
 https://creativecommons.org/publicdomain/zero/1.0/
 DM Sans and Fraunces: SIL Open Font License 1.1, included license texts.
+
+Scan and sign-in photography, v0.22.1
+
+LabelPhoto.webp — THE ORGANIC CRAVE Ⓡ
+https://unsplash.com/photos/person-holding-white-and-blue-plastic-pack-showing-nutrition-facts-label-6ZlJiQz6Qaw
+Unsplash License — https://unsplash.com/license
+
+BarcodePhoto.webp — iMin Technology
+https://www.pexels.com/photo/person-scanning-qr-code-on-jar-of-pickles-12935049/
+Pexels License — https://www.pexels.com/license/
+
+MealPhoto.webp — Lara Bellens
+https://unsplash.com/photos/fried-dumplings-arranged-on-a-plate-with-dipping-sauce-BKHhTsvDnZw
+Unsplash License — https://unsplash.com/license
+
+MenuPhoto.webp — Hyoshin Choi
+https://unsplash.com/photos/two-people-sitting-at-a-table-with-a-menu-in-front-of-them-eIgwkkVW53o
+Unsplash License — https://unsplash.com/license
+
+card.webp — Philipp Hubert
+https://unsplash.com/photos/people-dining-at-a-sunlit-restaurant-table-kBqOzBUjajs
+Unsplash License — https://unsplash.com/license
+
+HeroPhoto.webp — project-created Figma artwork. Figma AI Terms: https://www.figma.com/legal/ai-terms/
+DM Serif Display: SIL Open Font License 1.1; DMSerifDisplay-OFL.txt included.

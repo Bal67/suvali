@@ -1,6 +1,6 @@
 import {novaEndpoint} from "./nova-config.js";
 export const novaEnabled=()=>Boolean(novaEndpoint);
-export async function analyzeNova({url,kind,client,hint="",onProgress=()=>{}}){
+export async function analyzeNova({url,kind,client,hint="",restaurantName="",restaurantLocation="",onProgress=()=>{}}){
   if(!novaEnabled())throw Error("Cloud AI is not configured.");
   const headers={"Content-Type":"application/json"};
   if(client){
@@ -25,6 +25,10 @@ export async function analyzeNova({url,kind,client,hint="",onProgress=()=>{}}){
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30000);
   try{
     const body={kind,image:data};if(kind==="food"&&hint.trim())body.hint=hint.trim().slice(0,120);
+    if(kind==="food"&&restaurantName.trim()&&restaurantLocation.trim()){
+      body.restaurantName=restaurantName.trim().slice(0,100);
+      body.restaurantLocation=restaurantLocation.trim().slice(0,100);
+    }
     const r=await fetch(novaEndpoint,{method:"POST",headers,
       body:JSON.stringify(body),signal:controller.signal,cache:"no-store"});
     const out=await r.json().catch(()=>({}));
@@ -54,6 +58,27 @@ export async function lookupRestaurant({name,location,client,fetcher=fetch,endpo
     const out=await r.json().catch(()=>({}));
     if(!r.ok)throw Error(r.status===429?"Restaurant lookup limit reached. Recently cached menus may still be available; you can also scan or paste a menu.":r.status===409?"Someone is already checking this menu. Try again shortly.":r.status===401?"Could not validate your session.":"Live lookup is unavailable. Try the menu link or paste dishes.");
     if(out.provider!=="Amazon Nova 2 Lite"||out.kind!=="restaurant"||typeof out.found!=="boolean")throw Error("Unexpected menu response.");
+    return out;
+  }finally{clearTimeout(timer)}
+}
+
+// Signed, short-lived receipt binds the review to an actual scan and its caller.
+// Names only; no photo, allergies or recipe assumptions are sent.
+export async function reviewMeal({receipt,labels,share=false,client,fetcher=fetch,endpoint=novaEndpoint}){
+  if(!endpoint||typeof receipt!=="string"||!receipt)throw Error("Food references are unavailable for this scan.");
+  const headers={"Content-Type":"application/json"};
+  if(client){
+    const session=(await client.auth.getSession())?.data?.session;
+    if(!session?.user?.emailVerified||!session.access_token)throw Error("Sign in again to share corrections.");
+    headers.Authorization="Bearer "+session.access_token;
+  }else if(share)throw Error("Sign in to share corrections.");
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30000);
+  try{
+    const response=await fetcher(endpoint,{method:"POST",headers,body:JSON.stringify({kind:"food-review",receipt,labels,share}),signal:controller.signal,cache:"no-store"});
+    const out=await response.json().catch(()=>({}));
+    if(!response.ok)throw Error(response.status===429?"Food reference or review limit reached. Your local result is still available.":"Food references or sharing unavailable. Your local result is still available.");
+    if(out.kind!=="food-review"||out.provider!=="Amazon Nova 2 Lite"||typeof out.shared!=="boolean"||!out.references||typeof out.references!=="object")
+      throw Error("Unexpected food review response.");
     return out;
   }finally{clearTimeout(timer)}
 }

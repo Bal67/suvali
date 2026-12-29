@@ -1,6 +1,6 @@
 {
   "name": "allerwise-preview",
-  "version": "0.19.1",
+  "version": "0.22.7",
   "private": true,
   "type": "module",
   "scripts": {

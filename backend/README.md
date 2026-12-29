@@ -11,3 +11,12 @@ The Python Lambda handler is the reference implementation. The parameterized Clo
 Restaurant autocomplete uses an additive role policy in `restaurant-places-policy.json` (only `geo-places:Suggest` on the Ohio default provider). Replace the region if deploying elsewhere. No API key, additional Places feature, permanent place directory, or new table is required. Separate atomic lifetime (2,000), shared daily (250), user daily (30), guest network daily (20) and guest shared daily (180) counters reserve before calls and never refund an attempted request. Manual restaurant entry remains available at the cap. Never delete the lifetime counter to bypass the budget. The service queries only business search text and optional coarse coordinates; it does not send allergy data.
 
 The template's inline code mirrors nova_handler.py. Rebuild the Lambda template inline code whenever the handler changes. The server enforces non-expiring model/lookup counters, cache freshness and independent hit limits; never delete or reset usage counters merely to bypass the configured budget. Monitor AWS actual costs. The app is not a medical safety authority.
+
+
+## Food intelligence (v0.22.7)
+
+Reuse the existing usage table with partition key `pk` and `expires_at` TTL. Add the read-only IAM fragment in `food-intelligence-policy.json` after replacing ACCOUNT_ID with the authorized account ID. The live Lambda role already grants UpdateItem on the existing table; do not extend the role to other tables, add model access or reset counters. AWS DynamoDB transaction permissions are controlled by their underlying item actions.
+
+The existing POST /analyze route now accepts food scans with optional restaurantName and restaurantLocation together plus `kind: food-review` with a signed scan receipt, reviewed food names and explicit share flag. The receipt is bound to its caller and expires in one hour. Sharing is only permitted for verified accounts. No uploaded photos are retained. USDA receives only reviewed food names; the preview uses the documented DEMO_KEY with stricter local limits. Set FDC_API_KEY to a private free data.gov key for production; set it empty to disable network lookups. Never include the key in frontend config or logs.
+
+See ../docs/FOOD-INTELLIGENCE.md before deploying. Do not run live inference until the owner approves. Keep the existing handler, Lambda environment, execution role, API, limits and deployment settings available for rollback.

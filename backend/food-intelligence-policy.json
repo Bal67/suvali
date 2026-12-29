@@ -1,0 +1,19 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "GetFoodIntelligence",
+      "Effect": "Allow",
+      "Action": "dynamodb:GetItem",
+      "Resource": "arn:aws:dynamodb:us-east-2:ACCOUNT_ID:table/SuvaliNovaPreviewUsage",
+      "Condition": {
+        "ForAllValues:StringLike": {
+          "dynamodb:LeadingKeys": [
+            "food:v1:scope:*",
+            "food:v1:usda:*"
+          ]
+        }
+      }
+    }
+  ]
+}

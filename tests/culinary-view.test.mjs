@@ -22,12 +22,12 @@ test('culinary home, scan selection and task views keep scan controls and eviden
   assert.match(html,/Scan your food\./);assert.match(html,/class="capture-guide /);assert.doesNotMatch(html,/task-return|task-side|scanner-heading|guidance-card/);assert.equal((html.match(/class="scan-profile-quick"/g)||[]).length,1);assert.match(html,/id="scanner"/);assert.match(html,/id="result"/);assert.match(html,new RegExp('data-mode="'+mode+'" aria-pressed="true"'));
   if(mode==='barcode'){assert.match(html,/id="barcode"/);assert.ok(html.indexOf('Open camera')<html.indexOf('Enter barcode'));assert.match(html,/class="scan-examples"/);}
   else {assert.ok(html.indexOf('capture-guide')<html.indexOf('class="label-settings"')||!html.includes('class="label-settings"'));assert.match(html,/capture="environment"/);}
-  if(mode==='photo'){assert.match(html,/id="food-upload"/);assert.match(html,/select the dish that looks right/i);}
+  if(mode==='photo'){assert.match(html,/id="food-upload"/);assert.match(html,/confirm or correct each detected food/i);}
   if(mode==='label'||mode==='menu')assert.match(html,/id="ingredients"/);
  }
  mod.restaurantMode();const restaurant=mod.scanView();assert.match(restaurant,/id="restaurant-search"/);assert.match(restaurant,/id="restaurant-location"/);assert.match(restaurant,/data-action="import-menu"/);assert.doesNotMatch(restaurant,/id="dining-confirm"/);assert.match(restaurant,/<details class="menu-manual" id="menu-edit">/);assert.match(restaurant,/Results appear automatically/);assert.match(restaurant,/id="ingredients"/);
  assert.match(mod.profileView(),/data-allergen="Milk"/);
- assert.match(mod.historyView(),/Your food diary/);
+ assert.match(mod.historyView(),/Scan history/);
  assert.match(mod.passportView(),/id="language"/);
  assert.match(mod.welcomeView(),/Continue as guest/);
  }finally{delete globalThis.document;rmSync(temp,{recursive:true,force:true})}
@@ -35,7 +35,7 @@ test('culinary home, scan selection and task views keep scan controls and eviden
 test('offline shell contains all new theme assets and versioned cache',()=>{
  const sw=readFileSync(new URL('../dist/sw.js',import.meta.url),'utf8');
  const html=readFileSync(new URL('../dist/index.html',import.meta.url),'utf8');
- assert.match(sw,/allerwise-v191-simple-scan/);assert.match(sw,/culinary\.css/);assert.match(html,/culinary\.v191\.css/);
+ assert.match(sw,/allerwise-v227-brick/);assert.match(sw,/culinary\.css/);assert.match(html,/culinary\.v227\.css/);
  const assets=sw.match(/const ASSETS=(\[.*?\]);/)[1];
  for(const p of JSON.parse(assets))if(p!=='./')assert.ok(readFileSync(new URL('../dist/'+p,import.meta.url)).length,p);
 });

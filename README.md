@@ -4,17 +4,66 @@
 
 [Try the app](https://suvali.amplify.app/) · [Original preview address](https://preview-c6aq--allerlens.amplify.app/)
 
+## v0.22.7 · Food intelligence
+
+Nova identifies separate meal components. Review, correct, omit or add food names, then check possible exposures locally. Optional restaurant name and city/branch provide context before scanning. Verified-account users can explicitly share food identities; only names corroborated by three distinct accounts are retrieved as contextual hints, never as ingredient evidence. Reviewed food names automatically look up general USDA FoodData Central reference records through a bounded cache. No photos or allergy profiles are saved to the shared food database. The existing Nova 2 Lite, Lambda, DynamoDB, Amplify and API resources are reused; the new review path spends one existing lifetime budget unit and is separately capped.
+
+See [food intelligence implementation and rollout](docs/FOOD-INTELLIGENCE.md) for schema, cost controls and limitations, and [release verification](docs/FOOD-INTELLIGENCE-TEST-RESULTS.md) for deterministic, browser and live API results.
+
+## v0.22.5 · FAQ
+
+The page is named FAQ on desktop and mobile. Links to `#about` now open `#faq`.
+
+## v0.22.4 · Scan photos
+
+Restored the food label and barcode scanner photography and framing from v0.22.1. Photo credits are in dist/assets/ATTRIBUTION.txt.
+
+## v0.22.3 · About and FAQ
+
+The About page at `#about` explains scan limitations, family profiles, restaurant cards and privacy. On mobile, use FAQ in the header. `#privacy` includes existing data controls and sources.
+
+## v0.22.2 · Packaging photos
+
+The food label and barcode views use photographs of printed packaging. Photo credits and licenses are available in About and in dist/assets/ATTRIBUTION.txt. The pasta hero and all other photography are unchanged.
+
+## v0.22.1 · Photography
+
+The scanner, recent checks and sign-in use locally hosted photography. See dist/assets/ATTRIBUTION.txt for the five new images and licenses. The pasta hero and scanner test inputs remain unchanged.
+
+## v0.22.0 · Spiced Brick
+
+Responsive desktop and mobile dashboards share the same profile and scan history. The mobile layout uses compact Figma shortcut illustrations, a single latest check and five fixed navigation tabs. The photos, typography, brand color and frosted top bar follow the approved AllerWise design. Run npm run build, npm test, python tests/web05_browser_test.py and python tests/card_browser_test.py. The source package omits deployment settings.
+
+## v0.21.0 · Multilingual card preview
+
+Open Card, choose a language with the dropdown or Find a language, and review the original names beside each translation. The 75 choices include English and regional variants. For a language outside the list or a custom translation, use Other and enter each line with a fluent speaker. That text stays in the current view. Changing the language, name setting or wording resets confirmation. Presentation, print, copy and share require the user to confirm review of non-English cards. The app cannot authenticate a reviewer or guarantee accuracy. All translated wording remains unverified. A fluent reviewer familiar with food allergies should validate each locale before public release.
+
+Amazon Translate was blocked by the AWS organization policy. Standard public strings were drafted using Amazon Nova 2 Lite via Amazon Bedrock with DynamoDB usage reservations. No personal profiles, names or actual user-selected lists were sent to the model. Raw output contained mistakes including incorrect ingredients. The checked-in dictionary uses edited drafts, original English labels and alternate wording for failed responses. In some locales secondary instructions and review notices remain English. Built-in translations cover 15 predefined ingredient groups. Custom terms are preserved literally unless manually translated.
+
+The package does not contact a translation API when a card opens. It works offline after a complete first load on HTTPS or localhost. Language preferences are local per profile. Only the three existing language codes are eligible for cloud sync. No new backend permissions, databases or deployments are needed for local previews. The saved archive has empty deployment settings. Serve dist on localhost to explore the guest UI.
+
+For future drafts, scripts/draft-card-language.py takes a language code and runs in dry-run mode by default. The explicit request flag uses boto3 and BUDGET_TABLE, reserves two lifetime units and prints a review candidate. It never writes directly to the dictionary. Review the translated questions and individual allergen names independently. The optional AWS workflow is separate from npm run build.
+
+Run npm test and python tests/card_browser_test.py with Python Playwright and Chromium to verify the behavior. Set CHROMIUM_PATH for a custom executable. Language coverage follows https://docs.aws.amazon.com/translate/latest/dg/what-is-languages.html.
+
+## Web 05 · v0.20.1
+
+Scan opens the barcode scanner from the desktop header and mobile tab bar. Switch to Meal, Label or Menu in the scanner. Quick scan on desktop requests camera access when you select Open camera.
+
+The Sand & Warm Stone desktop layout starts at 901 CSS pixels. The four photo tiles open the existing food label, barcode, meal photo and restaurant menu flows. The smaller layout retains the family homepage.
+
+The production bundle uses the existing account and scanner configuration. This source archive contains placeholders for both services. Edit the unversioned files in `dist` and run `npm run build` to regenerate the release. Run `python tests/web05_browser_test.py` after installing Python Playwright and Chromium. The test uses simulated accounts. Set `CHROMIUM_PATH` for a custom executable, and optionally point `BASELINE` to the previous release's dist directory for mobile screenshot comparisons.
+
 ## What it does
 
-- **Instant first visit:** fictional, interactive label evidence with adjustable sample allergens; separate from the real profile or history until explicitly added. The three primary jobs are packaged food, restaurant menus and allergy cards.
-- **Family table:** select all diners, see per-person and group counts, and prioritize menu descriptions with no selected terms detected for discussion with staff. No dish is certified suitable.
+- **Sample checks:** fictional, interactive label evidence with adjustable sample allergens; separate from the real profile or history until explicitly added. The three primary jobs are packaged food, restaurant menus and allergy cards.
 - **Offline basics and saved menus:** after a successful cached visit, use guest manual checks, local profile, card and saved menu snapshots offline. Menu snapshots store text, source and date on the device only, not the allergy profile; live lookups, model downloads and cloud sync require a connection. Saved menus may be outdated.
 - **Dietary tracking:** additional gluten-containing grain terms and custom ingredient words are supported. These do not establish celiac suitability, halal certification or low-FODMAP compliance. Card text can be shared through the device's native share sheet when supported.
 
 
 - Scan or enter barcodes to retrieve available product ingredients and allergen declarations from Open Food Facts.
 - Photograph ingredient labels for device-first recognition and automatic structured ingredient registration, with optional Nova fallback. Ingredient entries are displayed individually, compound subingredients stay together, and allergen declarations and shared-equipment warnings stay separate. Barcode results use the same registered ingredient view. Original source wording is available only on demand for verification; manual correction is optional. Saved scans retain structured entries when history is enabled. A direct selected-allergen match displays a prominent avoid warning and highlighted ingredient evidence; advisory-only evidence is shown separately. Saved barcode and label results are automatically rechecked against the active profile without modifying the original record. This comparison runs locally and does not consume paid model calls.
-- Upload or take a meal photo for automatic Amazon Nova 2 Lite recognition (or opt out for on-device Food-101). Select the dish that looks right to immediately see typical ingredients and possible allergens; no second analysis button is required.
+- Upload or take a meal photo for automatic Amazon Nova 2 Lite recognition (or opt out for on-device Food-101). Review each independent food component, edit incorrect names or add missing foods, then check typical recipe hypotheses and possible allergens locally without a second model invocation. On-device Food-101 remains a single-category fallback.
 - Photograph, paste or look up restaurant menus. Menu photos use device-first reading and optional Nova fallback, then show per-dish results automatically. Nova grounding returns public menu sources; one restaurant lookup immediately displays all retrieved dishes, per-dish allergen evidence indicators and questions to ask the kitchen. No review checkbox or second analysis request is required. The menu is unverified, not a safety rating. Manual source or description edits are optional. Equivalent requests can reuse a source-linked, six-hour DynamoDB cache.
 - **Barcode-to-label fallback:** after a barcode lookup, scan the exact package’s ingredient panel. Compare selected-allergen signals side by side from the crowdsourced database and the provisional package text, retaining findings from both sources. Differences are prompts for verification, not proof that a product changed.
 - Compare evidence against personal or family allergy profiles, generate an allergy card, and optionally save scan history, with read-only saved evidence separate from the new scan workflow. A guest can investigate without signing up.
@@ -90,7 +139,7 @@ Server-side lifetime and daily reservation limits apply even to guests. Places h
 
 ## Tests
 
-The deterministic suite includes ingredient and barcode validation, evidence boundaries, menu cache expiry/citations/atomic reservations, auth callback logic, and PostgreSQL two-account isolation, history opt-out and deletion. Optional Playwright browser tests under tests/ require an installed Chromium; some use live services or a simulated camera. Run live tests only against an authorized test environment, with explicit ALLERLENS_URL. The privileged cloud-smoke script creates disposable test accounts and is not part of offline tests. Physical mobile camera and clinical validation remain separate.
+The deterministic suite includes independent food component recognition contracts, signed review receipts, opt-in correction corroboration, restaurant scoping, USDA caching, correction metrics, ingredient and barcode validation, evidence boundaries, menu cache expiry/citations/atomic reservations, auth callback logic, and PostgreSQL two-account isolation, history opt-out and deletion. Optional Playwright browser tests under tests/ require an installed Chromium; some use live services or a simulated camera. Run live tests only against an authorized test environment, with explicit ALLERLENS_URL. The privileged cloud-smoke script creates disposable test accounts and is not part of offline tests. Physical mobile camera and clinical validation remain separate.
 
 ## Sources and license
 

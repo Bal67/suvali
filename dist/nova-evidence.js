@@ -14,3 +14,23 @@ export function investigateNovaDish(name,candidate,selected,custom){
   if(ingredients)dishes.push({name,region:"AI-inferred recipe hypothesis",ingredients,questions:["Can you confirm the actual ingredients, including sauces and garnishes?","Was this made with shared equipment or utensils?"]});
   return {dishes,results:[...results.values()]};
 }
+
+// Treat a meal as distinct reviewed components, not alternative whole-dish
+// classifications. Editing a name discards the model's earlier recipe guess.
+export function investigateMealComponents(components,selected,custom){
+  const dishes=[],results=new Map(),questions=new Set();
+  for(const {label,candidate} of components){
+    const a=investigateNovaDish(label,candidate,selected,custom);
+    for(const d of a.dishes){
+      dishes.push({...d,name:d.name===label?label:label+" · "+d.name});
+      for(const q of d.questions||[])questions.add(label+": "+q);
+    }
+    if(!a.dishes.length)questions.add(label+": Can the preparer confirm the actual ingredients and cross-contact?");
+    for(const m of a.results){
+      const item={...m,type:"possible",detail:label+": "+m.detail,evidence:(m.evidence||[]).map(e=>({...e,type:"possible",source:label+" · "+e.source}))};
+      const old=results.get(m.allergen);
+      results.set(m.allergen,old?{...old,detail:old.detail+"; "+item.detail,terms:[...new Set([...old.terms,...item.terms])],evidence:[...old.evidence,...item.evidence]}:item);
+    }
+  }
+  return {dishes,results:[...results.values()],questions:[...questions]};
+}

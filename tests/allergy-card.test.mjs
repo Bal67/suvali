@@ -10,11 +10,11 @@ test('English card shows explicit allergen names, examples, kitchen questions an
  assert.doesNotMatch(allergyCardHTML(allergyCardData(fixture,'en')),/Guest/);
  assert.match(text,/Name: Guest <3/);
 });
-test('Portuguese and Spanish translations preserve untranslated custom and additional terms',()=>{
+test('Portuguese and Spanish translations include additional allergens and preserve custom terms',()=>{
  for(const [lang,word,customWord] of [['pt','crustáceos','Texto original'],['es','crustáceos','Texto original']]){
   const data=allergyCardData({selected:['Peanut','Crustacean shellfish','Mustard'],custom:['kiwi']},lang);
   assert.equal(data.rows[1].label,word);
-  assert.ok(data.rows[2].original);assert.ok(data.rows[3].original);
+  assert.equal(data.rows[2].label,lang==='es'?'mostaza':'mostarda');assert.ok(!data.rows[2].original);assert.ok(data.rows[3].original);
   assert.ok(!data.rows[0].original);
   assert.match(allergyCardText(data),new RegExp(customWord));
   assert.match(allergyCardHTML(data),new RegExp('lang="'+lang+'"'));
