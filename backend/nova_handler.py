@@ -10,19 +10,32 @@ import boto3
 
 MODEL = "us.amazon.nova-2-lite-v1:0"
 MAX_OUTPUT = 600
-GLOBAL_LIMIT = 1500
+GLOBAL_LIMIT = 2500
 USER_DAY_LIMIT = 10
 GUEST_NETWORK_DAY_LIMIT = 6
 GUEST_SHARED_DAY_LIMIT = 60
 MAX_IMAGE = 750_000
-# A grounded lookup reserves 10 ordinary units (~$0.05 planning allowance); a non-expiring
-# counter limits paid web-grounding requests across all accounts and guests.
-LOOKUP_WEIGHT = 10
+# A grounded lookup reserves 20 ordinary units ($0.06 planning allowance); a
+# non-expiring counter limits paid web-grounding requests across all accounts and guests.
+LOOKUP_WEIGHT = 20
 LOOKUP_LIFETIME_LIMIT = 120
 LOOKUP_DAY_LIMIT = 80
 LOOKUP_USER_DAY_LIMIT = 6
 LOOKUP_GUEST_DAY_LIMIT = 4
 LOOKUP_MAX_OUTPUT = 1100
+# Conservative application-side monthly reservation, not actual metered AWS
+# spend or a guaranteed bill cap. $7 reserved actions + $1 unmetered allowance
+# target $8, leaving $2 under the owner's $10 monthly AWS budget. Integer
+# microdollars avoid floating point drift. Retain monthly rows for audit.
+MONTHLY_TARGET_MICRO_USD = 8_000_000
+MONTHLY_UNMETERED_RESERVE_MICRO_USD = 1_000_000
+MONTHLY_METERED_LIMIT = MONTHLY_TARGET_MICRO_USD - MONTHLY_UNMETERED_RESERVE_MICRO_USD
+UNIT_COST_MICRO_USD = 3_000
+PLACES_COST_MICRO_USD = 1_000
+CACHE_HIT_COST_MICRO_USD = 250
+USDA_COST_MICRO_USD = 250
+SPEND_PREFIX = "spend-month:v1:"
+SPEND_TTL_SECONDS = 95 * 86400
 # Shared public menu snapshots only; never save user identity, allergy profiles,
 # raw requests, photos, or personal results. Expiry is enforced on reads, not
 # merely by DynamoDB's asynchronous TTL deletion.
@@ -172,14 +185,21 @@ def utc_now():
     return int(datetime.datetime.now(datetime.timezone.utc).timestamp())
 
 def counter_update(key, limit, weight=1):
+    if type(weight) is not int or weight<=0 or weight>limit:raise Limit()
     values={":one":{"N":str(weight)},":max":{"N":str(limit-weight+1)}}
     update="ADD #n :one"
     if key not in ("lifetime","lookup-lifetime","cache-hit-lifetime","places-lifetime","food-review-lifetime","food-usda-lifetime"):
         update="SET expires_at = :expiry ADD #n :one"
-        values[":expiry"]={"N":str(utc_now()+3*86400)}
+        values[":expiry"]={"N":str(utc_now()+(SPEND_TTL_SECONDS if key.startswith(SPEND_PREFIX) else 3*86400))}
     return {"Update":{"TableName":os.environ["BUDGET_TABLE"],"Key":{"pk":{"S":key}},"UpdateExpression":update,
                 "ConditionExpression":"attribute_not_exists(#n) OR #n < :max",
                 "ExpressionAttributeNames":{"#n":"used"},"ExpressionAttributeValues":values}}
+
+def spend_update(day, cost_micro_usd):
+    # day is the handler's UTC date, not caller-controlled. Same account-wide
+    # month row for every action. TTL extends well beyond month-end.
+    month=datetime.date.fromisoformat(day).strftime("%Y-%m")
+    return counter_update(SPEND_PREFIX+month,MONTHLY_METERED_LIMIT,cost_micro_usd)
 
 def transact(ddb,tx):
     try: ddb.transact_write_items(TransactItems=tx)
@@ -197,6 +217,7 @@ def reserve(ddb, user=None, guest=None, day=None, lookup=False, lease=None):
         limits.extend([("lookup-lifetime",LOOKUP_LIFETIME_LIMIT),("lookup-day:"+day,LOOKUP_DAY_LIMIT),
                        ("lookup-person:"+day+":"+(user or guest),LOOKUP_USER_DAY_LIMIT if user else LOOKUP_GUEST_DAY_LIMIT)])
     tx=[counter_update(key,limit,LOOKUP_WEIGHT if lookup and key=="lifetime" else 1) for key,limit in limits]
+    tx.append(spend_update(day,UNIT_COST_MICRO_USD*(LOOKUP_WEIGHT if lookup else 1)))
     if lease:
         key,token,now=lease
         tx.append({"Update":{"TableName":os.environ["BUDGET_TABLE"],"Key":{"pk":{"S":key}},
@@ -211,14 +232,14 @@ def reserve_cache_hit(ddb,user,guest,day):
     if user:limits.append(("cache-hit-user:"+day+":"+user,CACHE_HIT_USER_DAY))
     elif guest:limits.extend([("cache-hit-guests:"+day,CACHE_HIT_GUEST_SHARED_DAY),("cache-hit-network:"+day+":"+guest,CACHE_HIT_GUEST_DAY)])
     else:raise Denied()
-    transact(ddb,[counter_update(k,l) for k,l in limits])
+    transact(ddb,[counter_update(k,l) for k,l in limits]+[spend_update(day,CACHE_HIT_COST_MICRO_USD)])
 
 def reserve_places(ddb,user,guest,day):
     limits=[("places-lifetime",PLACES_LIFETIME_LIMIT),("places-day:"+day,PLACES_DAY_LIMIT)]
     if user:limits.append(("places-user:"+day+":"+user,PLACES_USER_DAY_LIMIT))
     elif guest:limits.extend([("places-guests:"+day,PLACES_GUEST_SHARED_DAY_LIMIT),("places-network:"+day+":"+guest,PLACES_GUEST_DAY_LIMIT)])
     else:raise Denied()
-    transact(ddb,[counter_update(k,l) for k,l in limits])
+    transact(ddb,[counter_update(k,l) for k,l in limits]+[spend_update(day,PLACES_COST_MICRO_USD)])
 
 def suggest_places(places,query,context):
     # Suggest's Label bucket returns title, type, and address without additional
@@ -557,7 +578,7 @@ def food_usda(ddb,label,day):
         api_key=os.environ.get("FDC_API_KEY","DEMO_KEY").strip()
         if not api_key:return []
         # Reserve independently before outbound requests, no retry/refund.
-        transact(ddb,[counter_update("food-usda-lifetime",FOOD_USDA_LIMIT),counter_update("food-usda-day:"+day,30),counter_update("food-usda-hour:"+str(now//3600),20)])
+        transact(ddb,[counter_update("food-usda-lifetime",FOOD_USDA_LIMIT),counter_update("food-usda-day:"+day,30),counter_update("food-usda-hour:"+str(now//3600),20),spend_update(day,USDA_COST_MICRO_USD)])
         url="https://api.nal.usda.gov/fdc/v1/foods/search?"+urllib.parse.urlencode({"api_key":api_key})
         body=json.dumps({"query":label,"dataType":["Survey (FNDDS)","Foundation","SR Legacy"],"pageSize":3}).encode()
         req=urllib.request.Request(url,data=body,headers={"Content-Type":"application/json","Accept":"application/json"},method="POST")
@@ -584,6 +605,7 @@ def review_food(ddb,receipt,review,user,guest,day):
     tx=[counter_update("lifetime",GLOBAL_LIMIT),counter_update("food-review-lifetime",FOOD_REVIEW_LIMIT),
         counter_update("food-review-day:"+day,100),
         counter_update("food-review-person:"+day+":"+(user or guest),10),
+        spend_update(day,UNIT_COST_MICRO_USD),
         food_update(FOOD_PREFIX+"receipt:"+data["id"],"SET expires_at = :t",{":t":N(utc_now()+86400)},"attribute_not_exists(pk)")]
     if share:
         # Accuracy here means user agreement, never experimentally measured model

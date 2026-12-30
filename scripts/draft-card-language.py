@@ -4,8 +4,11 @@ Run only when preparing a language for editorial review. Never point the model a
 user profile. This script cannot publish outputs or write them to the phrase pack.
 """
 import argparse
+import datetime
 import json
 import os
+import sys
+from pathlib import Path
 
 LANGUAGES = {"af":"Afrikaans","sq":"Albanian","am":"Amharic","ar":"Arabic","hy":"Armenian","az":"Azerbaijani","bn":"Bengali","bs":"Bosnian","bg":"Bulgarian","ca":"Catalan","zh":"Chinese (Simplified)","zh-TW":"Chinese (Traditional)","hr":"Croatian","cs":"Czech","da":"Danish","fa-AF":"Dari","nl":"Dutch","en":"English","et":"Estonian","fa":"Farsi (Persian)","tl":"Filipino, Tagalog","fi":"Finnish","fr":"French","fr-CA":"French (Canada)","ka":"Georgian","de":"German","el":"Greek","gu":"Gujarati","ht":"Haitian Creole","ha":"Hausa","he":"Hebrew","hi":"Hindi","hu":"Hungarian","is":"Icelandic","id":"Indonesian","ga":"Irish","it":"Italian","ja":"Japanese","kn":"Kannada","kk":"Kazakh","ko":"Korean","lv":"Latvian","lt":"Lithuanian","mk":"Macedonian","ms":"Malay","ml":"Malayalam","mt":"Maltese","mr":"Marathi","mn":"Mongolian","no":"Norwegian (Bokmål)","ps":"Pashto","pl":"Polish","pt":"Portuguese (Brazil)","pt-PT":"Portuguese (Portugal)","pa":"Punjabi","ro":"Romanian","ru":"Russian","sr":"Serbian","si":"Sinhala","sk":"Slovak","sl":"Slovenian","so":"Somali","es":"Spanish","es-MX":"Spanish (Mexico)","sw":"Swahili","sv":"Swedish","ta":"Tamil","te":"Telugu","th":"Thai","tr":"Turkish","uk":"Ukrainian","ur":"Urdu","uz":"Uzbek","vi":"Vietnamese","cy":"Welsh"}
 PHRASES = ["Food allergy card","I must avoid these ingredients.","Please ask the kitchen","Does this dish, including sauces and garnishes, contain any of these ingredients?","Are utensils, cooking equipment or preparation surfaces shared with these allergens?","Thank you for checking.","No allergens selected","Add the ingredients you need to avoid before sharing this card.","Name","Original wording","Machine translation. Please verify with a fluent speaker before use.","Milk","Egg","Peanut","Tree nuts","Crustacean shellfish","Fish","Wheat","Soy","Sesame","Mollusks","Mustard","Celery","Lupin beans","Grains containing gluten","Sulfites"]
@@ -27,10 +30,15 @@ def main():
     prompt=("Translate this JSON list of food allergy card strings into "+LANGUAGES[args.locale]+
         " ("+args.locale+"). Preserve the order of all 26 strings and distinctions between each ingredient. "
         "Do not combine peanuts and tree nuts, or crustaceans and mollusks. Return only a JSON array.\n"+json.dumps(PHRASES))
-    boto3.client("dynamodb",region_name=region,config=opts).update_item(
-        TableName=table,Key={"pk":{"S":"lifetime"}},UpdateExpression="ADD #n :two",
-        ExpressionAttributeNames={"#n":"used"},ExpressionAttributeValues={":two":{"N":"2"},":max":{"N":"1498"}},
-        ConditionExpression="attribute_exists(#n) AND #n <= :max")
+    # Use exactly the deployed backend's limit and monthly spend reservation,
+    # not a separate hardcoded allowance. Preserve the existing-row requirement.
+    sys.path.insert(0,str(Path(__file__).parents[1]/"backend"))
+    import nova_handler as quota
+    day=datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+    lifetime=quota.counter_update("lifetime",quota.GLOBAL_LIMIT,2)
+    lifetime["Update"]["ConditionExpression"]="attribute_exists(#n) AND #n < :max"
+    quota.transact(boto3.client("dynamodb",region_name=region,config=opts),
+        [lifetime,quota.spend_update(day,2*quota.UNIT_COST_MICRO_USD)])
     result=client.converse(modelId="us.amazon.nova-2-lite-v1:0",
         messages=[{"role":"user","content":[{"text":prompt}]}],
         inferenceConfig={"maxTokens":1200,"temperature":0})

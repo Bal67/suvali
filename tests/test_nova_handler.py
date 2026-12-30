@@ -75,9 +75,9 @@ class Tests(unittest.TestCase):
             self.assertEqual(json.loads(r["body"])["candidates"][0]["label"],"Pizza")
             self.assertEqual(len(db.calls),1);self.assertEqual(len(model.calls),1)
             tx=db.calls[0]["TransactItems"]
-            self.assertEqual(len(tx),2)
+            self.assertEqual(len(tx),3)
             self.assertEqual(tx[0]["Update"]["Key"],{"pk":{"S":"lifetime"}})
-            self.assertEqual(tx[0]["Update"]["ExpressionAttributeValues"][":max"]["N"],"1500")
+            self.assertEqual(tx[0]["Update"]["ExpressionAttributeValues"][":max"]["N"],"2500")
             self.assertEqual(tx[1]["Update"]["ExpressionAttributeValues"][":max"]["N"],"10")
             self.assertEqual(model.calls[0]["modelId"],h.MODEL)
             self.assertEqual(model.calls[0]["inferenceConfig"]["maxTokens"],600)
@@ -106,7 +106,7 @@ class Tests(unittest.TestCase):
             r=h.handler(guest(hint="sweet preparation"),None)
             self.assertEqual(r["statusCode"],200)
             tx=db.calls[0]["TransactItems"]
-            self.assertEqual([x["Update"]["ExpressionAttributeValues"][":max"]["N"] for x in tx],["1500","60","6"])
+            self.assertEqual([x["Update"]["ExpressionAttributeValues"][":max"]["N"] for x in tx],["2500","60","6",str(h.MONTHLY_METERED_LIMIT-h.UNIT_COST_MICRO_USD+1)])
             self.assertNotIn("192.0.2.44",json.dumps(tx))
             self.assertNotIn("expires_at",tx[0]["Update"]["UpdateExpression"])
             self.assertIn("sweet preparation",model.calls[0]["messages"][0]["content"][1]["text"])
@@ -149,16 +149,16 @@ class Tests(unittest.TestCase):
         d=json.loads(r["body"]);self.assertTrue(d["found"]);self.assertEqual(d["items"][1]["name"],"Soup")
         self.assertEqual(d["sources"],["https://example.com/menu?dinner=1"])
         tx=db.calls[0]["TransactItems"]
-        self.assertEqual(len(tx),7)
-        self.assertEqual(tx[0]["Update"]["ExpressionAttributeValues"][":one"]["N"],"10")
-        self.assertEqual(tx[0]["Update"]["ExpressionAttributeValues"][":max"]["N"],"1491")
+        self.assertEqual(len(tx),8)
+        self.assertEqual(tx[0]["Update"]["ExpressionAttributeValues"][":one"]["N"],"20")
+        self.assertEqual(tx[0]["Update"]["ExpressionAttributeValues"][":max"]["N"],"2481")
         self.assertNotIn("expires_at",tx[3]["Update"]["UpdateExpression"])
         self.assertEqual(model.calls[0]["toolConfig"],{"tools":[{"systemTool":{"name":"nova_grounding"}}]})
         self.assertEqual(model.calls[0]["inferenceConfig"]["maxTokens"],1100)
     def test_hackathon_lookup_limits_and_atomic_boundary(self):
         for identity, expected in [
-            ({"user":"signed-in"},[1491,10,120,80,6]),
-            ({"guest":"network"},[1491,60,6,120,80,4]),
+            ({"user":"signed-in"},[2481,10,120,80,6,h.MONTHLY_METERED_LIMIT-20*h.UNIT_COST_MICRO_USD+1]),
+            ({"guest":"network"},[2481,60,6,120,80,4,h.MONTHLY_METERED_LIMIT-20*h.UNIT_COST_MICRO_USD+1]),
         ]:
             db=FakeDB()
             with patch.dict(os.environ,ENV):
@@ -171,10 +171,10 @@ class Tests(unittest.TestCase):
                 maximum=int(vals[":max"]["N"])
                 weight=int(vals[":one"]["N"])
                 self.assertEqual(u["ConditionExpression"],"attribute_not_exists(#n) OR #n < :max")
-                self.assertEqual(maximum+weight-1,1500 if key=="lifetime" else maximum)
-                self.assertEqual(weight,10 if key=="lifetime" else 1)
+                self.assertEqual(maximum+weight-1,2500 if key=="lifetime" else h.MONTHLY_METERED_LIMIT if key.startswith(h.SPEND_PREFIX) else maximum)
+                self.assertEqual(weight,20 if key=="lifetime" else 20*h.UNIT_COST_MICRO_USD if key.startswith(h.SPEND_PREFIX) else 1)
                 self.assertEqual("expires_at" in u["UpdateExpression"],key not in ("lifetime","lookup-lifetime"))
-            self.assertEqual(int(updates[0]["ExpressionAttributeValues"][":max"]["N"])+10-1,1500)
+            self.assertEqual(int(updates[0]["ExpressionAttributeValues"][":max"]["N"])+20-1,2500)
 
     def test_grounding_requires_citation(self):
         t={"found":True,"restaurant":"Cafe","location":"Houston","scope":"location","items":[{"name":"Pizza","description":"Cheese"}]}
@@ -229,7 +229,7 @@ class MenuCacheTests(unittest.TestCase):
             self.assertEqual(a["sources"],b["sources"]);self.assertEqual(a["retrievedAt"],b["retrievedAt"])
             self.assertEqual(a["expiresAt"]-a["retrievedAt"],h.CACHE_TTL)
             self.assertEqual(infer.call_count,1)
-            self.assertEqual(db.rows["lifetime"]["used"]["N"],"10")
+            self.assertEqual(db.rows["lifetime"]["used"]["N"],"20")
             self.assertEqual(db.rows["lookup-lifetime"]["used"]["N"],"1")
             self.assertEqual(db.rows["cache-hit-lifetime"]["used"]["N"],"1")
             row=db.rows[h.cache_key("Cafe","Houston, TX")]

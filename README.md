@@ -131,7 +131,9 @@ The Nova backend is opt-in. See [backend setup](backend/README.md) before creati
 
 ## Cost and reliability
 
-The hackathon deployment uses the Amplify Basic plan with no monthly plan fee and AWS account Free plan. Separate services are metered. On December 23, 2026, account-wide AWS Cost Explorer reported roughly $0.01 estimated gross month-to-date charges before credits and billing delays. A $10 budget alerts at 70% and 90%; alerts are not a hard cap.
+**December 30, 2026 — backend budget follow-up:** The non-expiring global allowance is 2,500 weighted units, preserving previous usage. Ordinary Nova scans and food reviews use one unit; uncached grounded restaurant searches use 20. An additional atomic UTC-month ledger reserves integer microdollars for cloud actions, with a $7 variable reservation cap and $1 allowance for unmetered/earlier spending ($8 planning target, $2 buffer under the unchanged $10 AWS budget). This is an estimate, not a billing guarantee. See [budget guard](docs/BUDGET-GUARD.md). The v0.22.7 frontend and model are unchanged.
+
+The hackathon deployment uses the Amplify Basic plan with no monthly plan fee and AWS account Free plan. Separate services are metered. On December 30, 2026, account-wide AWS Cost Explorer reported roughly $0.53 estimated gross December charges before credits and billing delays. A $10 budget alerts at 70% and 90%; alerts are not a hard cap.
 
 Restaurant autocomplete uses the Amazon Location Service Places Suggest API (SingleUse, Label bucket) via the existing bounded API. It displays real point-of-interest labels, not model-generated places. Typing is debounced; optionally search using a city or explicit coarse device location. Select a branch to auto-fill the address; manual entry still works. Suggestions and coordinates are not stored as a Places index. The public menu itself is independently retrieved by Nova; review the location and citations. [Location data attribution](https://docs.aws.amazon.com/location/latest/developerguide/data-attribution.html).
 
