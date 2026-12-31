@@ -53,3 +53,19 @@ test('Evidence Check reassesses the two sources independently; database-only soy
  assert.equal(a.matches[0].type,'match');
  assert.ok(!a.ingredientsData.ingredients.some(x=>x.listed.length));
 });
+
+test('chip label differing OCR reading does not create a fake advisory or duplicate primary ingredient, but preserves actual alternate warnings',async()=>{
+ const {readLabelPhoto}=await import('../dist/label-scanner.js');
+ const primary='Ingredients: Potatoes, Vegetable Oil (Contains One or More of the Following: Sunflower, Corn, or Canola Oil), Sea Salt.';
+ const local='Ingredients: Potatoes, Vegetable Oil, Sea Salt.\nContains One or More of the Follow : - Sunflower, Corn, or Canola ify, Sea Salt: a , pread.\nMay contain: peanuts.';
+ const read=await readLabelPhoto({local:async()=>({text:local,confidence:55}),cloud:async()=>({text:primary})});
+ const input={kind:'Label',source:'Device and Nova reading',text:read.text,labelPrimaryLength:read.primaryText.length,missing:read.incomplete,profile:[],matches:[]};
+ const a=assessPackagedScan(input,['Tree nuts','Peanut','Soy','Crustacean shellfish']).assessment;
+ assert.deepEqual(a.ingredientsData.ingredients.map(x=>x.name),['Potatoes','Vegetable Oil (Contains One or More of the Following: Sunflower, Corn, or Canola Oil)','Sea Salt']);
+ assert.deepEqual(a.ingredientsData.advisories,[]);
+ assert.deepEqual(a.ingredientsData.alternateAdvisories,['May contain: peanuts.']);
+ assert.deepEqual(a.matches.map(x=>[x.allergen,x.type]),[['Peanut','possible']]);
+ assert.equal(a.ingredientsData.alternateReading,true);
+ assert.equal(a.missing,true);
+ assert.match(a.text,/Canola ify/);
+});

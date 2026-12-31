@@ -11,9 +11,30 @@ const inlineHeading=new RegExp('([ \t]+)((?:may\\s+(?:also\\s+)?contain|contains
 const uncertain=/\[illegible\]|\[unreadable\]|\[cropped\]|\[unclear\]|\uFFFD|\.{3}|…|\?{2,}/iu;
 const ended=s=>/[.!?]\s*$/.test(s);
 const trimLine=s=>s.replace(/\s+/g,' ').trim();
+// "Contains one or more of the following" commonly introduces alternatives
+// inside a compound ingredient, not a standalone allergen declaration.
+const listIntro=/^contains?\s*[:：]?\s+(?:one|1)\s+or\s+more\s+(?:of\s+)?(?:the\s+)?follow(?:ing)?\b/iu;
+const positiveContains=/^contains?\b/iu;
+function hasOpenDelimiter(value){
+ const stack=[],closing={')':'(',']':'[','}':'{'};
+ for(const ch of value){if('([{'.includes(ch))stack.push(ch);else if(')]}'.includes(ch)&&stack.at(-1)===closing[ch])stack.pop()}
+ return stack.length>0;
+}
+function splitInline(text,pattern){
+ return text.replace(pattern,(whole,space,heading,offset,raw)=>{
+  // Explicit positive Contains wording inside a compound ingredient is not
+  // its own advisory. A separate May contain statement remains visible.
+  if(positiveContains.test(heading)&&hasOpenDelimiter(raw.slice(0,offset)))return whole;
+  return space.trimEnd()+'\n'+heading;
+ });
+}
+// Ignore case, spacing and a terminal full stop only. Never fuzzy-match a
+// potentially different word, negate a warning or erase ingredient differences.
+const comparisonKey=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/\s+/g,' ').replace(/\s*([,:;()\[\]])\s*/g,'$1').replace(/\.\s*$/,'').trim();
+
 export function isolateLabel(raw, confidence=null) {
  const text=String(raw??'').replace(/\r\n?/g,'\n').slice(0,16000);
- const lines=text.replace(inlineBoundary,'$1\n$2').replace(inlineHeading,'\n$2').split('\n').map(trimLine);
+ const lines=splitInline(splitInline(text,inlineBoundary),inlineHeading).split('\n').map(trimLine);
  const sections=[];let current=null;
  const finish=(closed=false)=>{if(current){current.closed=closed;current.text=current.parts.join(' ').trim();sections.push(current);current=null}};
  const start=(kind,part)=>{finish(true);current={kind,parts:[part],text:''}};
@@ -22,12 +43,20 @@ export function isolateLabel(raw, confidence=null) {
   const marker=line.match(ingredientHeading);
   if(marker){const offset=marker.index+marker[0].indexOf(marker[1]);start('ingredients',line.slice(offset));continue}
   if(ingredientLine.test(line)){start('ingredients',line);continue}
-  if(advisoryLine.test(line)){start('advisory',line);continue}
+  if(listIntro.test(line)){
+   if(current?.kind==='ingredients'&&(hasOpenDelimiter(current.parts.join(' '))||!ended(current.parts.at(-1))))current.parts.push(line);
+   else start('unclear',line);
+   continue;
+  }
+  if(advisoryLine.test(line)){
+   if(current?.kind==='ingredients'&&positiveContains.test(line)&&hasOpenDelimiter(current.parts.join(' '))){current.parts.push(line);continue}
+   start('advisory',line);continue;
+  }
   if(otherLine.test(line)){finish(true);continue}
   if(!current)continue;
   // A completed, punctuated statement followed by an unlabeled line is outside the section.
   // Subsequent explicit allergen/advisory headings are still picked up.
-  if(ended(current.parts.at(-1))){finish();continue}
+  if(ended(current.parts.at(-1))&&!hasOpenDelimiter(current.parts.join(' '))){finish();continue}
   current.parts.push(line);
  }
  finish();
@@ -43,7 +72,7 @@ export function isolateLabel(raw, confidence=null) {
    (body.match(/\(/g)||[]).length===(body.match(/\)/g)||[]).length&&
    (ended(s.text)||s.closed||sections.indexOf(s)<sections.length-1);
  });
- const incomplete=!complete||uncertain.test(isolated)||advisory.some(s=>/[,;:–-]$/.test(s.text))||text.length>=16000;
+ const incomplete=!complete||sections.some(s=>s.kind==='unclear')||uncertain.test(isolated)||advisory.some(s=>/[,;:–-]$/.test(s.text))||text.length>=16000;
  const reliable=Number.isFinite(confidence)&&confidence>=85&&!incomplete;
  return {text:isolated,hasIngredients,hasAdvisory:advisory.length>0,incomplete,reliable,confidence,sections:sections.map(({kind,text})=>({kind,text}))};
 }
@@ -63,12 +92,18 @@ export async function readLabelPhoto({local,cloud,allowCloud=true,isCurrent=()=>
    if(!isCurrent())return null;
    cloudResult=isolateLabel(out?.text,null);
    if(cloudResult.text){
-    // Preserve distinct readable advisory evidence from either transcription;
-    // disagreements are explicitly unverified. Never silently lose positive warnings.
-    const additions=device.text.split('\n').filter(l=>l&&!cloudResult.text.toLowerCase().includes(l.toLowerCase()));
-    const merged=[cloudResult.text,...additions].join('\n');
-    if(!cloudResult.hasIngredients&&device.hasIngredients)return {...device,text:[device.text,...cloudResult.text.split('\n').filter(l=>l&&!device.text.includes(l))].join('\n'),source:'device+nova',fallback:true,incomplete:true};
-    return {...cloudResult,text:merged,source:additions.length?'device+nova':'nova',fallback:true,incomplete:cloudResult.incomplete||additions.length>0};
+    // Prefer Nova's ingredient transcription when available, but retain
+    // every distinct alternate section in the full evidence used for matching.
+    // Cosmetic differences are not contradictions. Actual differences remain
+    // incomplete and cannot be saved as corroborated package evidence.
+    const useDevice=!cloudResult.hasIngredients&&device.hasIngredients;
+    const primary=useDevice?device:cloudResult,secondary=useDevice?cloudResult:device;
+    const additions=(secondary.sections||[]).filter(s=>!(primary.sections||[]).some(p=>p.kind===s.kind&&comparisonKey(p.text)===comparisonKey(s.text)));
+    const alternative=additions.map(s=>s.text).join('\n');
+    return {...primary,text:[primary.text,alternative].filter(Boolean).join('\n'),
+      primaryText:primary.text,alternateText:alternative,
+      source:useDevice||alternative?'device+nova':'nova',fallback:true,
+      incomplete:primary.incomplete||useDevice||additions.length>0};
    }
   }catch{}
   if(!isCurrent())return null;

@@ -124,3 +124,28 @@ test('semicolon-separated advisory ingredients remain possible, and facility war
  assert.match(r.text,/This product is manufactured/);
  assert.deepEqual(readLabel(r.text,['Peanut','Milk','Fish']).map(m=>m.type),['possible','possible','possible']);
 });
+
+test('chip label wraps compound oil ingredients without inventing an allergen warning',()=>{
+ const raw='Ingredients: Potatoes, Vegetable Oil (\nContains One or More of the Following: Sunflower, Corn, or Canola Oil),\nSea Salt.\nMay contain: peanuts.';
+ const r=isolateLabel(raw,96);
+ assert.equal(r.reliable,true);assert.equal(r.sections.filter(s=>s.kind==='ingredients').length,1);
+ assert.match(r.text,/Vegetable Oil \( Contains One or More/);
+ assert.deepEqual(r.sections.filter(s=>s.kind==='advisory').map(s=>s.text),['May contain: peanuts.']);
+ assert.equal(readLabel(r.text,['Peanut'])[0].type,'possible');
+ const standalone=isolateLabel('Ingredients: Potatoes, Salt.\nContains One or More of the Follow : - Sunflower, Corn, or Canola ify, Sea Salt: a , pread.',80);
+ assert.equal(standalone.incomplete,true);
+ assert.equal(standalone.hasAdvisory,false);
+ assert.ok(standalone.sections.some(s=>s.kind==='unclear'));
+ const positive=isolateLabel('Ingredients: oil (contains: soy, sunflower), salt.\nContains: milk.',96);
+ assert.deepEqual(positive.sections.filter(s=>s.kind==='advisory').map(s=>s.text),['Contains: milk.']);
+ assert.equal(readLabel(positive.text,['Soy','Milk']).length,2);
+});
+test('fallback cosmetic differences are not treated as an incomplete reading; actual terms remain',async()=>{
+ const r=await readLabelPhoto({local:async()=>({text:'INGREDIENTS: POTATOES , SEA SALT .',confidence:55}),cloud:async()=>({text:'Ingredients: Potatoes, sea salt.'})});
+ assert.equal(r.incomplete,false);
+ assert.equal(r.alternateText,'');
+ assert.equal(r.source,'nova');
+ const actual=await readLabelPhoto({local:async()=>({text:'Ingredients: Potatoes, soybean oil.',confidence:55}),cloud:async()=>({text:'Ingredients: Potatoes, sunflower oil.'})});
+ assert.equal(actual.incomplete,true);assert.match(actual.alternateText,/soybean/);
+ assert.equal(readLabel(actual.text,['Soy'])[0].type,'match');
+});

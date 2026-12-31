@@ -4,6 +4,10 @@
 
 [Try the app](https://suvali.amplify.app/) · [Original preview address](https://preview-c6aq--allerlens.amplify.app/)
 
+## v0.22.8 · Ingredients-first label results
+
+Label and barcode results place readable ingredients immediately after the allergen finding, before account and profile details. A readable label with no selected terms matched is distinguished from an unreadable label; partial readings remain explicitly provisional. Compound ingredient wording is not misclassified as a standalone allergen statement. Differing device and Nova readings retain their exact wording for comparison, and both are checked for allergen terms. This release adds no cloud calls or changes to budget controls. The findings are not a safety determination; check the current package and cross-contact.
+
 ## v0.22.7 · Food intelligence
 
 Nova identifies separate meal components. Review, correct, omit or add food names, then check possible exposures locally. Optional restaurant name and city/branch provide context before scanning. Verified-account users can explicitly share food identities; only names corroborated by three distinct accounts are retrieved as contextual hints, never as ingredient evidence. Reviewed food names automatically look up general USDA FoodData Central reference records through a bounded cache. No photos or allergy profiles are saved to the shared food database. The existing Nova 2 Lite, Lambda, DynamoDB, Amplify and API resources are reused; the new review path spends one existing lifetime budget unit and is separately capped.

@@ -61,7 +61,17 @@ export function assessPackagedScan(r,values){
   comparison={...comparison,rows:c.rows,differences:c.differences,databaseIncomplete:c.databaseIncomplete,labelIncomplete:c.labelIncomplete};
  }
  matches=combine(matches,r.matches,profile);
- const ingredientsData=registerIngredients(r.text,{kind:r.kind,profile,missing:r.missing,allowUnheaded:r.demo||r.source?.includes("Entered label text"),matches});
+ // The full merged text continues to drive safety matching. A distinct
+ // lower-confidence transcription is displayed separately, not merged into
+ // the primary ingredient list or silently presented as a printed warning.
+ const split=r.labelPrimaryLength,raw=String(r.text||"");
+ const separated=r.kind==="Label"&&Number.isInteger(split)&&split>0&&split<raw.length-1&&raw[split]==="\n";
+ const ingredientsData=registerIngredients(separated?raw.slice(0,split):r.text,{kind:r.kind,profile,missing:r.missing||separated,allowUnheaded:r.demo||r.source?.includes("Entered label text"),matches});
+ if(separated){
+  const extra=registerIngredients(raw.slice(split+1),{kind:r.kind,profile,missing:true,matches});
+  ingredientsData.alternateAdvisories=extra.advisories.filter(t=>!ingredientsData.advisories.includes(t));
+  ingredientsData.alternateReading=true;
+ }
  const assessment={...r,profile,matches,ingredientsData,missing:!!r.missing||ingredientsData.incomplete,...(comparison?{comparison}:{})};
  // Display-only fields. The original profile and evidence remain intact in storage.
  return {assessment,changed,previous};

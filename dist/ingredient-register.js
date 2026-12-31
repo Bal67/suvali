@@ -46,7 +46,7 @@ export function registerIngredients(text,{kind="Label",profile=[],missing=false,
   // A clearly supplied bare list (manual input or historic demo) can be registered.
   // Never treat an advisory-only read as an ingredient.
   const first=parsed.sections?.[0];
-  const startsWithAdvisory=first?.kind==='advisory'&&input.trim().replace(/\s+/g,' ').startsWith(first.text);
+  const startsWithAdvisory=['advisory','unclear'].includes(first?.kind)&&input.trim().replace(/\s+/g,' ').startsWith(first.text);
   if(!parsed.hasIngredients&&!startsWithAdvisory)input='Ingredients: '+input;
  }
  const parsed=isolateLabel(input);
@@ -72,7 +72,8 @@ export function registerIngredients(text,{kind="Label",profile=[],missing=false,
  }
  if(rows.length>MAX_ITEMS){rows=rows.slice(0,MAX_ITEMS);partial=true}
  const advisories=[...new Set([...(parsed.sections||[]).filter(s=>s.kind==='advisory').map(s=>s.text),...metadata])];
+ const unclear=(parsed.sections||[]).filter(s=>s.kind==='unclear').map(s=>s.text);
  // Keep original clauses for explicit contains, trace and shared-facility warnings:
  // no inference from a missing warning, and no promotion of advisory to an ingredient.
- return {ingredients:rows,advisories,incomplete:partial||!rows.length};
+ return {ingredients:rows,advisories,unclear,incomplete:partial||!rows.length||unclear.length>0};
 }

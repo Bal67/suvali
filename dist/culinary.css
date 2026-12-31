@@ -950,3 +950,31 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
 .food-review-row input[data-food-label]{width:100%;min-width:0}
 #food-review-form>.primary{width:100%}
 #food-review-form .hint{margin:0}
+
+/* Package results: warning first, readable ingredients immediately after it. */
+.packaged-result .result-head{align-items:flex-start;gap:10px}
+.packaged-result .result-head>div:first-child{min-width:0}
+.packaged-result .result-head h2{line-height:1.15}
+.packaged-result .status{margin-top:12px;margin-bottom:10px;align-items:flex-start}
+.packaged-result .scan-status-copy{display:grid;gap:4px;min-width:0}
+.packaged-result .scan-status-copy strong{font-size:inherit;line-height:1.25}
+.packaged-result .scan-status-copy small{font-size:13px;line-height:1.4;font-weight:500}
+.packaged-result .ingredient-register{margin:10px 0 12px;padding:14px;box-shadow:none}
+.packaged-result .ingredient-register .feature-heading{margin-bottom:10px;gap:10px}
+.packaged-result .ingredient-register .feature-heading h3{font-size:17px;line-height:1.2;margin:0}
+.packaged-result .ingredient-register .feature-heading p{font-size:12px;margin:3px 0 0}
+.packaged-result .ingredient-register .tile-symbol{width:38px;height:38px;flex:0 0 38px;border-radius:12px}
+.packaged-result .ingredient-tokens{gap:6px}
+.packaged-result .ingredient-token{padding:7px 10px;line-height:1.4;font-size:14px}
+.packaged-result .ingredient-warnings{margin-top:10px}
+.packaged-result .ingredient-source,.packaged-result .alternate-reading{margin-top:9px}
+.packaged-result .ingredient-source summary,.packaged-result .alternate-reading summary{font-size:13px}
+.packaged-result .package-read-note{margin:9px 0}
+.packaged-result .menu-profile-summary{margin-top:8px}
+@media(max-width:620px){
+ .packaged-result .result-head h2{font-size:22px}
+ .packaged-result .result-head p{font-size:12px;line-height:1.35}
+ .packaged-result .status{padding:12px;gap:9px;font-size:16px}
+ .packaged-result .ingredient-register{padding:12px}
+ .packaged-result .ingredient-token{font-size:13px;padding:7px 9px}
+}
