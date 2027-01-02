@@ -25,14 +25,14 @@ try:
      route.fulfill(json={"provider":"Amazon Nova 2 Lite","kind":"restaurant","found":True,"restaurant":"Example cafe","location":"Example City","scope":"location","items":[{"name":"Pasta","description":"Cream and cheese"},{"name":"Salad","description":"Mixed greens"}],"sources":["https://example.com/menu"]})
     else:route.abort()
    page.route("**/nova-test",nova)
-   page.goto(BASE);page.locator(".home-grid").wait_for()
-   page.locator(".culinary-person [data-page=profile]").click()
+   page.goto(BASE);page.locator(".aw-home").wait_for()
+   page.locator(".aw-person:visible").first.click()
    page.locator('[data-allergen="Milk"]').click()
-   page.get_by_role("button",name="Done · back to home").click()
-   page.locator('[data-mode="photo"]').click()
+   page.locator(".brand").click();page.locator(".aw-home").wait_for()
+   page.locator('[data-mode="photo"]:visible').first.click()
    assert not page.locator("#dish").is_visible()
    assert page.get_by_text("Meal photos use cloud AI by default.",exact=False).is_visible()
-   assert page.locator(".capture-illustration").count()==0
+   assert page.locator("#meal-restaurant-card summary").is_visible()
    page.locator("#food-upload").set_input_files(str(ROOT/"dist/samples/pizza.jpg"))
    page.get_by_role("button",name="Caramelized apples",exact=False).wait_for(timeout=10000)
    assert len(calls)==1 and calls[0]["kind"]=="food" and "image" in calls[0]
@@ -63,7 +63,7 @@ try:
    page.locator("#label-edit summary").click()
    page.locator("#ingredients").fill("Ingredients: Milk, sugar. May contain peanuts.")
    page.get_by_role("button",name="Check ingredient text").click()
-   page.get_by_text("Ingredient match found",exact=True).wait_for()
+   page.locator("#result .allergen-action").get_by_text("Ingredient match found",exact=True).wait_for()
    assert len(calls)==2
    page.locator('.mobile-nav [data-page=history]' if width<500 else '#navigation [data-page=history]').click()
    assert page.locator(".history-row").count()==3
@@ -75,7 +75,7 @@ try:
    assert page.locator("#history-result").inner_text()==""
    assert page.locator(".history-row").count()==3
    page.locator('.mobile-nav [data-page=scan]' if width<500 else '#navigation [data-page=scan]').click()
-   page.locator('[data-mode="barcode"]').click()
+   page.locator('[data-mode="barcode"]:visible').first.click()
    assert not page.locator("#barcode").is_visible()
    page.locator("#barcode-edit summary").click()
    page.route("https://world.openfoodfacts.org/api/v2/product/**",lambda r:r.fulfill(json={"status":1,"product":{"code":"3017620422003","product_name":"Example product","ingredients_text":"Milk, cocoa","allergens_tags":["en:milk"]}}))
