@@ -37,7 +37,7 @@ export async function analyzeNova({url,kind,client,hint="",restaurantName="",res
     if(!session?.user?.emailVerified||!session.access_token)throw Error("Your sign-in session has expired. Sign in again, or sign out to scan as a guest.");
     headers.Authorization="Bearer "+session.access_token;
   }
-  onProgress("Preparing your photo for Amazon Nova…");
+  onProgress("Preparing your photo for AWS…");
   const img=new Image();img.src=url;await img.decode();
   const {image:data,detailImages}=prepareNovaPhoto(img,kind);
   onProgress(kind==="food"?"Identifying individual foods and details…":"Analyzing with Amazon Nova 2 Lite…");
@@ -53,7 +53,7 @@ export async function analyzeNova({url,kind,client,hint="",restaurantName="",res
       body:JSON.stringify(body),signal:controller.signal,cache:"no-store"});
     const out=await r.json().catch(()=>({}));
     if(!r.ok)throw Error(r.status===429?"Cloud AI is busy or the daily scan limit was reached. Try again later.":r.status===401?"Cloud AI could not validate this request.":"Cloud AI is unavailable.");
-    if(out.provider!=="Amazon Nova 2 Lite"||out.kind!==kind)throw Error("Unexpected AI response.");
+    if(!(out.provider==="Amazon Nova 2 Lite"||(kind==="food"&&out.provider==="Qwen3 VL 235B"))||out.kind!==kind)throw Error("Unexpected AI response.");
     if(kind==="food"&&!Array.isArray(out.candidates))throw Error("Invalid dish suggestions.");
     if(kind!=="food"&&typeof out.text!=="string")throw Error("Invalid transcription.");
     return out;

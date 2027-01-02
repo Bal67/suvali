@@ -26,7 +26,7 @@ try:
     if data["kind"]=="food":
      # Simulate the legacy wrong identity *as one region*, then correct it
      # and add the missing beans without invoking a second model.
-     route.fulfill(json={"provider":"Amazon Nova 2 Lite","kind":"food","recognitionMode":"components","recognitionVersion":2,"scene":"food","reviewReceipt":"signed-test",
+     route.fulfill(json={"provider":"Qwen3 VL 235B" if w==390 else "Amazon Nova 2 Lite","kind":"food","recognitionMode":"components","recognitionVersion":2,"scene":"food","reviewReceipt":"signed-test",
        "candidates":[{"label":"Taco rice bowl","region":"bottom left","bbox":[100,530,500,925],"identity":"ambiguous","alternatives":["Spanish rice","Fried rice"],"visualClues":["orange grains"],"typicalIngredients":["milk","wheat"]},
                      {"label":"Unidentified food","region":"right","bbox":[540,100,950,950],"identity":"unknown","visualClues":["partially eaten"],"typicalIngredients":[]}]})
     elif data["kind"]=="food-review":

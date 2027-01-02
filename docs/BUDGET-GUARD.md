@@ -6,7 +6,7 @@ budget increase or reset of an existing counter.
 
 ## v0.23.0 recognition release candidate
 
-An enhanced meal-photo scan with up to five images in one request uses **2 weighted lifetime units** and reserves **$0.006** under the same atomic cap. Ordinary label/menu scans and food reviews remain one unit ($0.003). The original 2,500-unit lifetime limit and $7 monthly metered guard are unchanged. No budget reset or increase is required. The original rollout details below are historical.
+An enhanced default Nova meal-photo scan with up to five images in one request uses **2 weighted lifetime units** and reserves **$0.006** under the same atomic cap. The optional operator-configured Qwen3 VL meal model reserves three units ($0.009); no IAM or production model setting has been changed. Ordinary label/menu scans and food reviews remain one unit ($0.003). The original 2,500-unit lifetime limit and $7 monthly metered guard are unchanged. No budget reset or increase is required. The original rollout details below are historical.
 
 ## Limits
 

@@ -31,7 +31,7 @@ try:
    page.get_by_role("button",name="Done · back to home").click()
    page.locator('[data-mode="photo"]').click()
    assert not page.locator("#dish").is_visible()
-   assert page.get_by_text("Meal photos use Amazon Nova by default.",exact=False).is_visible()
+   assert page.get_by_text("Meal photos use cloud AI by default.",exact=False).is_visible()
    assert page.locator(".capture-illustration").count()==0
    page.locator("#food-upload").set_input_files(str(ROOT/"dist/samples/pizza.jpg"))
    page.get_by_role("button",name="Caramelized apples",exact=False).wait_for(timeout=10000)

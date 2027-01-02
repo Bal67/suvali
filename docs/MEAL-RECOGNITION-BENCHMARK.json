@@ -86,7 +86,7 @@
         {
           "label": "sour cream",
           "alternatives": [
-            "crème fraîche",
+            "cr\u00e8me fra\u00eeche",
             "yogurt"
           ],
           "identity": "distinct"
@@ -538,7 +538,7 @@
         {
           "label": "sour cream",
           "alternatives": [
-            "crème fraîche",
+            "cr\u00e8me fra\u00eeche",
             "Mexican crema"
           ],
           "identity": "distinct"
@@ -1105,6 +1105,340 @@
         }
       ],
       "mealContext": "possible Japanese-inspired salad"
+    },
+    {
+      "case": "rice-beans",
+      "phase": "qwen",
+      "version": "final",
+      "model": "Qwen3 VL 235B",
+      "input": 2026,
+      "output": 667,
+      "scene": "food",
+      "labels": [
+        {
+          "label": "Mexican rice",
+          "alternatives": [
+            "Spanish rice"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "refried beans",
+          "alternatives": [
+            "pinto beans"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "guacamole",
+          "alternatives": [
+            "avocado salsa"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "pico de gallo",
+          "alternatives": [
+            "fresh salsa"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "sour cream",
+          "alternatives": [
+            "crema"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "shredded lettuce salad",
+          "alternatives": [
+            "garden salad"
+          ],
+          "identity": "distinct"
+        }
+      ],
+      "mealContext": null
+    },
+    {
+      "case": "nasi-lemak",
+      "phase": "qwen",
+      "version": "final",
+      "model": "Qwen3 VL 235B",
+      "input": 2026,
+      "output": 422,
+      "scene": "food",
+      "labels": [
+        {
+          "label": "Nasi Lemak",
+          "alternatives": [
+            "Coconut rice platter"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "Stir-fried vegetable side dish",
+          "alternatives": [
+            "Vegetable stir-fry",
+            "Spicy vegetable salad"
+          ],
+          "identity": "ambiguous"
+        },
+        {
+          "label": "Beverage",
+          "alternatives": [
+            "Iced coffee",
+            "Milk tea",
+            "Chocolate drink"
+          ],
+          "identity": "ambiguous"
+        }
+      ],
+      "mealContext": null
+    },
+    {
+      "case": "nasi-ayam",
+      "phase": "qwen",
+      "version": "final",
+      "model": "Qwen3 VL 235B",
+      "input": 2117,
+      "output": 554,
+      "scene": "food",
+      "labels": [
+        {
+          "label": "white rice",
+          "alternatives": [],
+          "identity": "distinct"
+        },
+        {
+          "label": "fried chicken",
+          "alternatives": [
+            "crispy fried chicken"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "fried egg",
+          "alternatives": [
+            "sunny-side up egg",
+            "telur mata sapi"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "spicy sambal sauce",
+          "alternatives": [
+            "sambal ikan bilis",
+            "sambal tumis"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "roasted peanuts",
+          "alternatives": [
+            "peanut garnish"
+          ],
+          "identity": "distinct"
+        }
+      ],
+      "mealContext": null
+    },
+    {
+      "case": "breakfast",
+      "phase": "qwen",
+      "version": "final",
+      "model": "Qwen3 VL 235B",
+      "input": 2026,
+      "output": 810,
+      "scene": "food",
+      "labels": [
+        {
+          "label": "fried eggs on toast",
+          "alternatives": [
+            "eggs on bread",
+            "toast with eggs"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "baked beans",
+          "alternatives": [
+            "beans in tomato sauce",
+            "canned beans"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "sausages",
+          "alternatives": [
+            "pork sausages",
+            "breakfast sausages"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "bacon",
+          "alternatives": [
+            "pan-fried bacon",
+            "rashers"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "grilled tomatoes",
+          "alternatives": [
+            "roasted tomatoes",
+            "grilled tomato slices"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "mushrooms",
+          "alternatives": [
+            "saut\u00e9ed mushrooms",
+            "fried mushrooms"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "diced potatoes",
+          "alternatives": [
+            "hash browns",
+            "potato cubes",
+            "diced potatoes"
+          ],
+          "identity": "ambiguous"
+        }
+      ],
+      "mealContext": null
+    },
+    {
+      "case": "dumplings",
+      "phase": "qwen",
+      "version": "final",
+      "model": "Qwen3 VL 235B",
+      "input": 2026,
+      "output": 412,
+      "scene": "food",
+      "labels": [
+        {
+          "label": "pan-fried dumplings",
+          "alternatives": [
+            "gyoza",
+            "potstickers"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "dipping sauce",
+          "alternatives": [
+            "soy-vinegar dip",
+            "chili oil sauce"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "garnish",
+          "alternatives": [
+            "parsley",
+            "cilantro"
+          ],
+          "identity": "distinct"
+        }
+      ],
+      "mealContext": null
+    },
+    {
+      "case": "pizza",
+      "phase": "qwen",
+      "version": "final",
+      "model": "Qwen3 VL 235B",
+      "input": 2353,
+      "output": 173,
+      "scene": "food",
+      "labels": [
+        {
+          "label": "Margherita pizza",
+          "alternatives": [
+            "cheese pizza",
+            "Neapolitan pizza"
+          ],
+          "identity": "distinct"
+        }
+      ],
+      "mealContext": null
+    },
+    {
+      "case": "salad",
+      "phase": "qwen",
+      "version": "final",
+      "model": "Qwen3 VL 235B",
+      "input": 1908,
+      "output": 784,
+      "scene": "food",
+      "labels": [
+        {
+          "label": "mixed green salad",
+          "alternatives": [
+            "garden salad",
+            "vegetable medley"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "crispy bread crouton",
+          "alternatives": [
+            "crouton",
+            "toast point"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "green lace crisp",
+          "alternatives": [
+            "vegetable chip",
+            "herb tuile"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "white tubular vegetable",
+          "alternatives": [
+            "jicama sticks",
+            "kohlrabi",
+            "water chestnuts"
+          ],
+          "identity": "ambiguous"
+        },
+        {
+          "label": "sliced cucumber",
+          "alternatives": [
+            "cucumber ribbons",
+            "zucchini slices"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "pomegranate seeds",
+          "alternatives": [
+            "arils",
+            "pomegranate arils"
+          ],
+          "identity": "distinct"
+        }
+      ],
+      "mealContext": null
+    },
+    {
+      "case": "nonfood",
+      "phase": "qwen",
+      "version": "final",
+      "model": "Qwen3 VL 235B",
+      "input": 1790,
+      "output": 31,
+      "scene": "not_food",
+      "labels": [],
+      "mealContext": null
     }
   ]
 }

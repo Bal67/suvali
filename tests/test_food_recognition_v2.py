@@ -1,5 +1,5 @@
 """Multi-view recognition tests: bounded inputs, outputs, spend and backward compatibility."""
-import base64,json,unittest,copy
+import base64,json,unittest,copy,io
 from unittest.mock import patch
 from test_nova_handler import h,FakeDB,FakeModel,ENV,guest,event
 
@@ -23,6 +23,52 @@ class RecognitionV2(unittest.TestCase):
         self.assertEqual(sum("image" in c for c in content),5)
         self.assertEqual(model.calls[0]["inferenceConfig"]["maxTokens"],h.FOOD_OUTPUT)
         self.assertEqual(db.calls[0]["TransactItems"][0]["Update"]["ExpressionAttributeValues"][":one"]["N"],"2")
+    def test_qwen_operator_model_one_call_and_three_units(self):
+        e=guest();body=json.loads(e["body"]);body["detailImages"]=[body["image"]]*4;e["body"]=json.dumps(body)
+        class Qwen(FakeModel):
+            def invoke_model(self,**kw):
+                self.calls.append(kw)
+                payload=json.loads(kw["body"])
+                self.assertions=payload
+                answer={"scene":"food","candidates":[{"label":"Roasted peanuts","identity":"distinct","typicalIngredients":["peanuts"]}]}
+                return {"body":io.BytesIO(json.dumps({"choices":[{"finish_reason":"stop","message":{"content":json.dumps(answer)}}],"usage":{"prompt_tokens":2000,"completion_tokens":500}}).encode())}
+            def converse(self,**kw):
+                raise AssertionError("No automatic fallback")
+        model=Qwen();db=FakeDB()
+        with patch.dict("os.environ",{**ENV,"FOOD_MODEL_ID":h.QWEN_MODEL}),patch.object(h,"get_clients",return_value=(db,model)) as clients:
+            r=h.handler(e,None)
+        self.assertEqual(r["statusCode"],200)
+        out=json.loads(r["body"]);self.assertEqual(out["provider"],h.QWEN_PROVIDER)
+        self.assertEqual(out["usage"],{"inputTokens":2000,"outputTokens":500})
+        self.assertEqual(out["candidates"][0]["label"],"Roasted peanuts")
+        self.assertEqual(len(model.calls),1);self.assertEqual(model.calls[0]["modelId"],h.QWEN_MODEL)
+        content=model.assertions["messages"][1]["content"]
+        self.assertEqual(len(content),6);self.assertEqual(content[0]["image_url"]["url"],"data:image/jpeg;base64,"+body["image"])
+        self.assertEqual(db.calls[0]["TransactItems"][0]["Update"]["ExpressionAttributeValues"][":one"]["N"],"3")
+        self.assertEqual(db.calls[0]["TransactItems"][-1]["Update"]["ExpressionAttributeValues"][":one"]["N"],str(3*h.UNIT_COST_MICRO_USD))
+        clients.assert_called_once_with(lookup=True)
+    def test_qwen_does_not_change_ocr_or_accept_client_model(self):
+        e=guest("label");db=FakeDB();model=FakeModel('{"text":"Ingredients: salt."}')
+        with patch.dict("os.environ",{**ENV,"FOOD_MODEL_ID":h.QWEN_MODEL}),patch.object(h,"get_clients",return_value=(db,model)):
+            r=h.handler(e,None)
+        self.assertEqual(r["statusCode"],200);self.assertEqual(model.calls[0]["modelId"],h.MODEL)
+        e=guest();b=json.loads(e["body"]);b["modelId"]=h.QWEN_MODEL;e["body"]=json.dumps(b)
+        with patch.dict("os.environ",ENV),patch.object(h,"get_clients") as clients:
+            self.assertEqual(h.handler(e,None)["statusCode"],400);clients.assert_not_called()
+        with patch.dict("os.environ",{**ENV,"FOOD_MODEL_ID":"unapproved"}),patch.object(h,"get_clients") as clients:
+            self.assertEqual(h.handler(guest(),None)["statusCode"],503);clients.assert_not_called()
+    def test_qwen_failure_reserves_once_no_fallback(self):
+        class Failed(FakeModel):
+            def invoke_model(self,**kw):
+                self.calls.append(kw)
+                return {"body":io.BytesIO(b'{"choices":[{"finish_reason":"length"}]}')}
+            def converse(self,**kw):
+                raise AssertionError("No automatic fallback")
+        db=FakeDB();model=Failed()
+        with patch.dict("os.environ",{**ENV,"FOOD_MODEL_ID":h.QWEN_MODEL}),patch.object(h,"get_clients",return_value=(db,model)):
+            r=h.handler(guest(),None)
+        self.assertEqual(r["statusCode"],503);self.assertEqual(len(model.calls),1)
+        self.assertEqual(db.calls[0]["TransactItems"][0]["Update"]["ExpressionAttributeValues"][":one"]["N"],"3")
     def test_bad_detail_images_rejected_before_spend(self):
         for kind, mode in [("food","empty"),("food","too_many"),("food","bad_jpeg"),("food","too_large"),("label","valid")]:
             e=guest(kind);b=json.loads(e["body"])
