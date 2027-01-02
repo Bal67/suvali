@@ -62,7 +62,7 @@ try:
    assert page.get_by_text("Device-first. Unclear photos may be sent to AWS.",exact=True).is_visible()
    page.locator("#label-edit summary").click()
    page.locator("#ingredients").fill("Ingredients: Milk, sugar. May contain peanuts.")
-   page.get_by_role("button",name="Check ingredient text").click()
+   page.locator("#label-form button[type=submit]").click()
    page.locator("#result .allergen-action").get_by_text("Ingredient match found",exact=True).wait_for()
    assert len(calls)==2
    page.locator('.mobile-nav [data-page=history]' if width<500 else '#navigation [data-page=history]').click()
@@ -74,7 +74,7 @@ try:
    page.get_by_role("button",name="Close details").click()
    assert page.locator("#history-result").inner_text()==""
    assert page.locator(".history-row").count()==3
-   page.locator('.mobile-nav [data-page=scan]' if width<500 else '#navigation [data-page=scan]').click()
+   page.locator(".brand").click();page.locator(".aw-home").wait_for()
    page.locator('[data-mode="barcode"]:visible').first.click()
    assert not page.locator("#barcode").is_visible()
    page.locator("#barcode-edit summary").click()
