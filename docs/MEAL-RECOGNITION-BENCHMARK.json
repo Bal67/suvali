@@ -1,0 +1,1110 @@
+{
+  "date": "2027-01-02",
+  "evaluation": "Exploratory public-photo inference, not a representative benchmark; baseline and trial prompts evaluated with one 850px view and four 520px zoom crops (enhanced) at JPEG quality 64. Final selected prompt = phase final; subsequent context trial not shipped.",
+  "cases": [
+    {
+      "case": "rice-beans",
+      "phase": "first",
+      "version": "baseline",
+      "model": "Nova 2 Lite",
+      "input": 599,
+      "output": 153,
+      "scene": null,
+      "labels": [
+        {
+          "label": "rice",
+          "alternatives": [],
+          "identity": null
+        },
+        {
+          "label": "guacamole",
+          "alternatives": [],
+          "identity": null
+        },
+        {
+          "label": "salad",
+          "alternatives": [],
+          "identity": null
+        },
+        {
+          "label": "beans",
+          "alternatives": [],
+          "identity": null
+        }
+      ],
+      "mealContext": null
+    },
+    {
+      "case": "rice-beans",
+      "phase": "first",
+      "version": "enhanced",
+      "model": "Nova 2 Lite",
+      "input": 1846,
+      "output": 639,
+      "scene": "food",
+      "labels": [
+        {
+          "label": "rice",
+          "alternatives": [
+            "Mexican rice",
+            "Spanish rice"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "refried beans",
+          "alternatives": [
+            "black beans",
+            "pinto beans"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "guacamole",
+          "alternatives": [
+            "avocado dip",
+            "avocado spread"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "salsa",
+          "alternatives": [
+            "tomatillo salsa",
+            "chipotle salsa"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "lettuce salad",
+          "alternatives": [
+            "mixed greens",
+            "garden salad"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "sour cream",
+          "alternatives": [
+            "crème fraîche",
+            "yogurt"
+          ],
+          "identity": "distinct"
+        }
+      ],
+      "mealContext": null
+    },
+    {
+      "case": "breakfast",
+      "phase": "first",
+      "version": "baseline",
+      "model": "Nova 2 Lite",
+      "input": 599,
+      "output": 160,
+      "scene": null,
+      "labels": [
+        {
+          "label": "fried egg",
+          "alternatives": [],
+          "identity": null
+        },
+        {
+          "label": "sausages",
+          "alternatives": [],
+          "identity": null
+        },
+        {
+          "label": "baked beans",
+          "alternatives": [],
+          "identity": null
+        },
+        {
+          "label": "bacon",
+          "alternatives": [],
+          "identity": null
+        }
+      ],
+      "mealContext": null
+    },
+    {
+      "case": "breakfast",
+      "phase": "first",
+      "version": "enhanced",
+      "model": "Nova 2 Lite",
+      "input": 1846,
+      "output": 648,
+      "scene": "food",
+      "labels": [
+        {
+          "label": "fried egg",
+          "alternatives": [
+            "fried egg on toast"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "baked beans",
+          "alternatives": [
+            "canned beans",
+            "bean stew"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "sausage",
+          "alternatives": [
+            "bacon-wrapped sausage"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "bacon",
+          "alternatives": [
+            "cured pork",
+            "ham"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "tomato",
+          "alternatives": [
+            "cherry tomato"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "mushroom",
+          "alternatives": [
+            "button mushroom",
+            "cremini"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "hash browns",
+          "alternatives": [
+            "potato hash",
+            "reconstituted hash browns"
+          ],
+          "identity": "distinct"
+        }
+      ],
+      "mealContext": null
+    },
+    {
+      "case": "nasi-lemak",
+      "phase": "first",
+      "version": "baseline",
+      "model": "Nova 2 Lite",
+      "input": 599,
+      "output": 164,
+      "scene": null,
+      "labels": [
+        {
+          "label": "white rice",
+          "alternatives": [],
+          "identity": null
+        },
+        {
+          "label": "boiled egg halves",
+          "alternatives": [],
+          "identity": null
+        },
+        {
+          "label": "dark dried fish",
+          "alternatives": [],
+          "identity": null
+        },
+        {
+          "label": "light brown beans",
+          "alternatives": [],
+          "identity": null
+        }
+      ],
+      "mealContext": null
+    },
+    {
+      "case": "nasi-lemak",
+      "phase": "first",
+      "version": "enhanced",
+      "model": "Nova 2 Lite",
+      "input": 1846,
+      "output": 694,
+      "scene": "food",
+      "labels": [
+        {
+          "label": "white rice",
+          "alternatives": [
+            "steamed rice",
+            "basmati rice"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "hard-boiled eggs",
+          "alternatives": [
+            "boiled egg halves"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "cucumber slices",
+          "alternatives": [
+            "pickled cucumbers"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "beans",
+          "alternatives": [
+            "red kidney beans",
+            "Cannellini beans"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "small fried fish",
+          "alternatives": [
+            "anchovy",
+            "smelt"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "green garnish",
+          "alternatives": [
+            "scallion",
+            "cilantro"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "salad",
+          "alternatives": [
+            "vegetable medley"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "beverage",
+          "alternatives": [
+            "milkshake",
+            "smoothie"
+          ],
+          "identity": "ambiguous"
+        }
+      ],
+      "mealContext": null
+    },
+    {
+      "case": "dumplings",
+      "phase": "first",
+      "version": "baseline",
+      "model": "Nova 2 Lite",
+      "input": 599,
+      "output": 114,
+      "scene": null,
+      "labels": [
+        {
+          "label": "fried dumplings",
+          "alternatives": [],
+          "identity": null
+        },
+        {
+          "label": "dark dipping sauce",
+          "alternatives": [],
+          "identity": null
+        },
+        {
+          "label": "garnish",
+          "alternatives": [],
+          "identity": null
+        }
+      ],
+      "mealContext": null
+    },
+    {
+      "case": "dumplings",
+      "phase": "first",
+      "version": "enhanced",
+      "model": "Nova 2 Lite",
+      "input": 1846,
+      "output": 356,
+      "scene": "food",
+      "labels": [
+        {
+          "label": "fried dumplings",
+          "alternatives": [
+            "potstickers",
+            "Chinese ravioli"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "dipping sauce",
+          "alternatives": [
+            "soy-based dipping sauce",
+            "sweet and sour sauce"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "parsley garnish",
+          "alternatives": [
+            "cilantro garnish",
+            "green onion garnish"
+          ],
+          "identity": "distinct"
+        }
+      ],
+      "mealContext": null
+    },
+    {
+      "case": "pizza",
+      "phase": "first",
+      "version": "baseline",
+      "model": "Nova 2 Lite",
+      "input": 599,
+      "output": 67,
+      "scene": null,
+      "labels": [
+        {
+          "label": "pizza",
+          "alternatives": [],
+          "identity": null
+        }
+      ],
+      "mealContext": null
+    },
+    {
+      "case": "pizza",
+      "phase": "first",
+      "version": "enhanced",
+      "model": "Nova 2 Lite",
+      "input": 1846,
+      "output": 132,
+      "scene": "food",
+      "labels": [
+        {
+          "label": "pizza",
+          "alternatives": [
+            "cheese pizza",
+            "tomato pizza"
+          ],
+          "identity": "distinct"
+        }
+      ],
+      "mealContext": null
+    },
+    {
+      "case": "salad",
+      "phase": "first",
+      "version": "baseline",
+      "model": "Nova 2 Lite",
+      "input": 599,
+      "output": 145,
+      "scene": null,
+      "labels": [
+        {
+          "label": "shredded carrots",
+          "alternatives": [],
+          "identity": null
+        },
+        {
+          "label": "tomatoes",
+          "alternatives": [],
+          "identity": null
+        },
+        {
+          "label": "croutons",
+          "alternatives": [],
+          "identity": null
+        },
+        {
+          "label": "leafy greens",
+          "alternatives": [],
+          "identity": null
+        }
+      ],
+      "mealContext": null
+    },
+    {
+      "case": "salad",
+      "phase": "first",
+      "version": "enhanced",
+      "model": "Nova 2 Lite",
+      "input": 1846,
+      "output": 314,
+      "scene": "food",
+      "labels": [
+        {
+          "label": "salad",
+          "alternatives": [
+            "tossed salad",
+            "garden salad"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "croutons",
+          "alternatives": [
+            "bread cubes",
+            "garlic croutons"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "green garnish",
+          "alternatives": [
+            "herb leaf",
+            "edible garnish"
+          ],
+          "identity": "distinct"
+        }
+      ],
+      "mealContext": null
+    },
+    {
+      "case": "nonfood",
+      "phase": "first",
+      "version": "baseline",
+      "model": "Nova 2 Lite",
+      "input": 599,
+      "output": 15,
+      "scene": null,
+      "labels": [],
+      "mealContext": null
+    },
+    {
+      "case": "nonfood",
+      "phase": "first",
+      "version": "enhanced",
+      "model": "Nova 2 Lite",
+      "input": 1846,
+      "output": 37,
+      "scene": "not_food",
+      "labels": [],
+      "mealContext": null
+    },
+    {
+      "case": "rice-beans",
+      "phase": "final",
+      "version": "final",
+      "model": "Nova 2 Lite",
+      "input": 1881,
+      "output": 638,
+      "scene": "food",
+      "labels": [
+        {
+          "label": "Mexican rice",
+          "alternatives": [
+            "Spanish rice",
+            "Mexican-style rice"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "refried beans",
+          "alternatives": [
+            "black beans",
+            "pinto beans"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "guacamole",
+          "alternatives": [
+            "avocado dip",
+            "avocado spread"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "salsa",
+          "alternatives": [
+            "tomatillo salsa",
+            "chipotle salsa"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "lettuce salad",
+          "alternatives": [
+            "mixed greens",
+            "garden salad"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "sour cream",
+          "alternatives": [
+            "crème fraîche",
+            "Mexican crema"
+          ],
+          "identity": "distinct"
+        }
+      ],
+      "mealContext": null
+    },
+    {
+      "case": "nasi-lemak",
+      "phase": "final",
+      "version": "final",
+      "model": "Nova 2 Lite",
+      "input": 1881,
+      "output": 654,
+      "scene": "food",
+      "labels": [
+        {
+          "label": "white rice",
+          "alternatives": [
+            "steamed rice",
+            "basmati rice"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "hard-boiled egg",
+          "alternatives": [
+            "boiled egg",
+            "pickled egg"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "cucumber slices",
+          "alternatives": [
+            "pickled cucumber",
+            "gherkin"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "beans",
+          "alternatives": [
+            "red kidney beans",
+            "black-eyed peas"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "small fried fish",
+          "alternatives": [
+            "anchovy",
+            "smelt"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "colorful salad",
+          "alternatives": [
+            "vegetable medley",
+            "tropical salad"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "beverage",
+          "alternatives": [
+            "milkshake",
+            "smoothie"
+          ],
+          "identity": "ambiguous"
+        }
+      ],
+      "mealContext": null
+    },
+    {
+      "case": "nasi-ayam",
+      "phase": "final",
+      "version": "final",
+      "model": "Nova 2 Lite",
+      "input": 1881,
+      "output": 464,
+      "scene": "food",
+      "labels": [
+        {
+          "label": "fried chicken",
+          "alternatives": [
+            "breaded chicken",
+            "chicken nuggets"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "fried egg",
+          "alternatives": [
+            "fried egg over easy",
+            "fried egg over medium"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "rice",
+          "alternatives": [
+            "steamed rice",
+            "basmati rice"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "meat stew",
+          "alternatives": [
+            "meat curry",
+            "braised meat"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "beans",
+          "alternatives": [
+            "kidney beans",
+            "pinto beans"
+          ],
+          "identity": "distinct"
+        }
+      ],
+      "mealContext": null
+    },
+    {
+      "case": "salad",
+      "phase": "final",
+      "version": "final",
+      "model": "Nova 2 Lite",
+      "input": 1881,
+      "output": 617,
+      "scene": "food",
+      "labels": [
+        {
+          "label": "salad",
+          "alternatives": [
+            "tossed salad",
+            "garden salad"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "crouton",
+          "alternatives": [
+            "garlic crouton",
+            "bread cube"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "shredded carrot",
+          "alternatives": [
+            "carrot ribbons",
+            "julienned carrot"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "cherry tomato",
+          "alternatives": [
+            "grape tomato",
+            "campari tomato"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "green herb",
+          "alternatives": [
+            "basil leaf",
+            "parsley"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "white vegetable",
+          "alternatives": [
+            "daikon radish",
+            "jicama"
+          ],
+          "identity": "ambiguous"
+        },
+        {
+          "label": "mixed greens",
+          "alternatives": [
+            "arugula",
+            "spinach"
+          ],
+          "identity": "distinct"
+        }
+      ],
+      "mealContext": null
+    },
+    {
+      "case": "rice-beans",
+      "phase": "pro",
+      "version": "pro",
+      "model": "Nova Pro",
+      "input": 9036,
+      "output": 341,
+      "scene": "food",
+      "labels": [
+        {
+          "label": "rice",
+          "alternatives": [
+            "brown rice"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "guacamole",
+          "alternatives": [
+            "avocado dip"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "tomatoes",
+          "alternatives": [
+            "salsa"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "lettuce",
+          "alternatives": [
+            "salad"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "beans",
+          "alternatives": [
+            "refried beans"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "sour cream",
+          "alternatives": [
+            "creamy sauce"
+          ],
+          "identity": "distinct"
+        }
+      ],
+      "mealContext": null
+    },
+    {
+      "case": "nasi-lemak",
+      "phase": "pro",
+      "version": "pro",
+      "model": "Nova Pro",
+      "input": 9036,
+      "output": 402,
+      "scene": "food",
+      "labels": [
+        {
+          "label": "rice",
+          "alternatives": [],
+          "identity": "distinct"
+        },
+        {
+          "label": "fried fish",
+          "alternatives": [],
+          "identity": "distinct"
+        },
+        {
+          "label": "beans",
+          "alternatives": [],
+          "identity": "distinct"
+        },
+        {
+          "label": "cucumber slices",
+          "alternatives": [],
+          "identity": "distinct"
+        },
+        {
+          "label": "eggs",
+          "alternatives": [],
+          "identity": "distinct"
+        },
+        {
+          "label": "sauce",
+          "alternatives": [],
+          "identity": "distinct"
+        },
+        {
+          "label": "beverage",
+          "alternatives": [],
+          "identity": "distinct"
+        },
+        {
+          "label": "vegetable dish",
+          "alternatives": [],
+          "identity": "distinct"
+        }
+      ],
+      "mealContext": null
+    },
+    {
+      "case": "nasi-ayam",
+      "phase": "pro",
+      "version": "pro",
+      "model": "Nova Pro",
+      "input": 8761,
+      "output": 262,
+      "scene": "food",
+      "labels": [
+        {
+          "label": "fried chicken",
+          "alternatives": [
+            "fried meat"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "fried egg",
+          "alternatives": [
+            "fried egg"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "white rice",
+          "alternatives": [],
+          "identity": "distinct"
+        },
+        {
+          "label": "red chili sauce",
+          "alternatives": [],
+          "identity": "distinct"
+        },
+        {
+          "label": "peanuts",
+          "alternatives": [],
+          "identity": "distinct"
+        }
+      ],
+      "mealContext": null
+    },
+    {
+      "case": "rice-beans",
+      "phase": "context",
+      "version": "context",
+      "model": "Nova 2 Lite",
+      "input": 1938,
+      "output": 606,
+      "scene": "food",
+      "labels": [
+        {
+          "label": "rice",
+          "alternatives": [
+            "Mexican rice",
+            "Spanish rice"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "refried beans",
+          "alternatives": [
+            "black beans",
+            "pinto beans"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "guacamole",
+          "alternatives": [],
+          "identity": "distinct"
+        },
+        {
+          "label": "salsa",
+          "alternatives": [
+            "tomatillo salsa",
+            "chipotle salsa"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "lettuce salad",
+          "alternatives": [
+            "taco salad",
+            "Mexican salad"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "sour cream",
+          "alternatives": [],
+          "identity": "distinct"
+        }
+      ],
+      "mealContext": "Mexican-inspired meal"
+    },
+    {
+      "case": "nasi-lemak",
+      "phase": "context",
+      "version": "context",
+      "model": "Nova 2 Lite",
+      "input": 1938,
+      "output": 618,
+      "scene": "food",
+      "labels": [
+        {
+          "label": "white rice",
+          "alternatives": [
+            "steamed rice"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "hard-boiled egg halves",
+          "alternatives": [
+            "boiled egg"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "cucumber slices",
+          "alternatives": [
+            "pickled cucumber"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "light brown beans",
+          "alternatives": [
+            "red kidney beans",
+            "mung beans"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "small dried fish",
+          "alternatives": [
+            "anchovy",
+            "dried shrimp"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "colorful vegetable salad",
+          "alternatives": [
+            "vegetable medley"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "beige beverage",
+          "alternatives": [
+            "milkshake",
+            "smoothie"
+          ],
+          "identity": "ambiguous"
+        }
+      ],
+      "mealContext": "possible Southeast Asian meal"
+    },
+    {
+      "case": "nasi-ayam",
+      "phase": "context",
+      "version": "context",
+      "model": "Nova 2 Lite",
+      "input": 1938,
+      "output": 469,
+      "scene": "food",
+      "labels": [
+        {
+          "label": "fried egg",
+          "alternatives": [
+            "fried egg over rice"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "white rice",
+          "alternatives": [],
+          "identity": "distinct"
+        },
+        {
+          "label": "fried chicken",
+          "alternatives": [
+            "breaded chicken"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "meat stew or braised meat",
+          "alternatives": [
+            "braised meat",
+            "meat curry"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "small beans or peas",
+          "alternatives": [
+            "peanuts",
+            "edible beans"
+          ],
+          "identity": "ambiguous"
+        }
+      ],
+      "mealContext": "possible Nasi Goreng or similar Southeast Asian rice bowl"
+    },
+    {
+      "case": "salad",
+      "phase": "context",
+      "version": "context",
+      "model": "Nova 2 Lite",
+      "input": 1938,
+      "output": 583,
+      "scene": "food",
+      "labels": [
+        {
+          "label": "mixed salad",
+          "alternatives": [
+            "vegetable medley",
+            "raw vegetable bowl"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "shredded carrots",
+          "alternatives": [
+            "baby carrots",
+            "carrot ribbons"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "cherry tomatoes",
+          "alternatives": [
+            "grape tomatoes",
+            "campari tomatoes"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "mushrooms",
+          "alternatives": [
+            "shiitake mushrooms",
+            "enoki mushrooms"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "crispy garnish",
+          "alternatives": [
+            "bread crouton",
+            "toasted seaweed"
+          ],
+          "identity": "distinct"
+        },
+        {
+          "label": "green leaf garnish",
+          "alternatives": [
+            "edible garnish",
+            "decorative vegetable"
+          ],
+          "identity": "distinct"
+        }
+      ],
+      "mealContext": "possible Japanese-inspired salad"
+    }
+  ]
+}

@@ -58,9 +58,9 @@ class FoodTests(unittest.TestCase):
         out=json.loads(r["body"]);self.assertEqual(out["recognitionMode"],"components")
         self.assertEqual([c["label"] for c in out["candidates"]],EXPECTED+["Unidentified food"])
         self.assertEqual(len(model.calls),1);self.assertEqual(model.calls[0]["modelId"],h.MODEL)
-        self.assertEqual(model.calls[0]["inferenceConfig"]["maxTokens"],600)
+        self.assertEqual(model.calls[0]["inferenceConfig"]["maxTokens"],h.FOOD_OUTPUT)
         prompt=model.calls[0]["messages"][0]["content"][1]["text"]
-        for term in ("independent visible food components","separate rice and bean portions","Jimmy Changas","rather than inventing"):
+        for term in ("independent visible food components","separate rice and bean portions","Jimmy Changas","instead of guessing"):
             self.assertIn(term,prompt)
         self.assertNotIn("Taco Rice Bowl",[c["label"] for c in out["candidates"]])
         self.assertTrue(out["reviewReceipt"])
@@ -135,7 +135,7 @@ class FoodTests(unittest.TestCase):
         with patch.dict(os.environ,{"FDC_API_KEY":"test-key"}),patch.object(h.urllib.request,"urlopen") as call:
             self.assertEqual(h.food_usda(self.db,"Refried beans",DAY),[]);call.assert_not_called()
     def test_expiry_and_malformed_user_data(self):
-        for bad in [None,["<script>"],["x@y.com"],["bad\nname"],["a"]*5,[""]]:
+        for bad in [None,["<script>"],["x@y.com"],["bad\nname"],["a"]*9,[""]]:
             with self.assertRaises(h.Invalid):h.validate_food_labels(bad)
         self.assertEqual(h.validate_food_labels(["Feijão","feijão","Açaí"]),["Feijão","Açaí"])
         for user in ("a","b","c"):self.review(user)

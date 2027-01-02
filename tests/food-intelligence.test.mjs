@@ -27,10 +27,13 @@ test('multiple meal regions, human correction, and references use one model call
     let scans=0,reviews=0;
     await mod.runLocalAI('food',null,false,{enabled:()=>true,nova:async args=>{
       scans++;assert.equal(args.restaurantName,'Jimmy Changas');assert.equal(args.restaurantLocation,'Houston, TX');
-      return {recognitionMode:'components',reviewReceipt:'test-receipt',candidates:[{label:'Taco rice bowl',region:'left',visualClues:['orange grains'],typicalIngredients:['milk']},{label:'Unidentified food',region:'right',typicalIngredients:[]}]};
+      return {recognitionMode:'components',reviewReceipt:'test-receipt',candidates:[{label:'Taco rice bowl',region:'left',identity:'ambiguous',alternatives:['Spanish rice','Fried rice'],bbox:[0,0,400,400],visualClues:['orange grains'],typicalIngredients:['milk']},{label:'Unidentified food',region:'right',typicalIngredients:[]}]};
     },local:()=>{throw Error('should not use local fallback')}});
     assert.equal(scans,1);assert.match(fields['#candidates'].innerHTML,/food-review-form/);
     assert.match(fields['#candidates'].innerHTML,/Add food/);
+    assert.match(fields['#candidates'].innerHTML,/Other possible matches/);
+    assert.match(fields['#candidates'].innerHTML,/Needs confirmation/);
+    assert.match(fields['#candidates'].innerHTML,/Possible recipe ingredients \(unverified\)/);
     assert.doesNotMatch(fields['#candidates'].innerHTML,/food-share/);
     await mod.checkFoodReview(form,{submit:async args=>{
       reviews++;assert.deepEqual(args.labels,['Spanish rice','Refried beans']);assert.equal(args.receipt,'test-receipt');assert.equal(args.share,false);
@@ -57,4 +60,27 @@ test('review transport sends only names, receipt and opt-in, not image or allerg
   assert.deepEqual(body,{kind:'food-review',receipt:'abc',labels:['Refried beans'],share:false});
   assert.equal(out.shared,false);
   await assert.rejects(reviewMeal({receipt:'abc',labels:['Rice'],share:true,endpoint:'/test'}),/Sign in/);
+});
+
+test('meal photo sends full scene and four overlapping detailed crops within request cap; OCR never crops',async()=>{
+ const {prepareNovaPhoto}=await import('../dist/nova-ai.js');
+ const draws=[];
+ let heavy=false;
+ globalThis.document={createElement(tag){
+  assert.equal(tag,'canvas');
+  return {width:0,height:0,getContext:()=>({fillRect(){},drawImage(...args){draws.push(args.slice(1))}}),
+    toDataURL(_type,quality){return 'data:image/jpeg;base64,'+'A'.repeat(heavy?260000:Math.floor(quality*1000))}};
+ }};
+ try{
+  const img={naturalWidth:2200,naturalHeight:1600};
+  let p=prepareNovaPhoto(img,'food');
+  assert.equal(p.detailImages.length,4);assert.equal(draws.length,5);
+  assert.deepEqual(draws[0],[0,0,2200,1600,0,0,1400,1018]);
+  assert.deepEqual(draws.slice(1).map(v=>v.slice(0,4)),[[0,0,1364,992],[836,0,1364,992],[0,608,1364,992],[836,608,1364,992]]);
+  assert(p.image.length+p.detailImages.reduce((n,s)=>n+s.length,0)<=980000);
+  draws.length=0;
+  p=prepareNovaPhoto(img,'label');assert.equal(p.detailImages.length,0);assert.equal(draws.length,1);
+  p=prepareNovaPhoto({naturalWidth:100,naturalHeight:100},'food');assert.equal(p.detailImages.length,0);
+  heavy=true;p=prepareNovaPhoto(img,'food');assert.equal(p.detailImages.length,0);assert(p.image.length<=980000);
+ }finally{delete globalThis.document}
 });

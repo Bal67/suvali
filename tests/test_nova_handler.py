@@ -77,10 +77,10 @@ class Tests(unittest.TestCase):
             tx=db.calls[0]["TransactItems"]
             self.assertEqual(len(tx),3)
             self.assertEqual(tx[0]["Update"]["Key"],{"pk":{"S":"lifetime"}})
-            self.assertEqual(tx[0]["Update"]["ExpressionAttributeValues"][":max"]["N"],"2500")
+            self.assertEqual(tx[0]["Update"]["ExpressionAttributeValues"][":max"]["N"],"2499")
             self.assertEqual(tx[1]["Update"]["ExpressionAttributeValues"][":max"]["N"],"10")
             self.assertEqual(model.calls[0]["modelId"],h.MODEL)
-            self.assertEqual(model.calls[0]["inferenceConfig"]["maxTokens"],600)
+            self.assertEqual(model.calls[0]["inferenceConfig"]["maxTokens"],h.FOOD_OUTPUT)
     def test_budget_block(self):
         db=FakeDB(True);model=FakeModel()
         with patch.dict(os.environ,{"BUDGET_TABLE":"test"}),patch.object(h,"authenticate",return_value="hash"),patch.object(h,"get_clients",return_value=(db,model)):
@@ -98,7 +98,7 @@ class Tests(unittest.TestCase):
             self.assertEqual(h.handler(event(),None)["statusCode"],503)
             self.assertEqual(len(db.calls),1);self.assertEqual(len(model.calls),1)
     def test_normalize_malformed_data(self):
-        self.assertEqual(h.normalize("food",{"candidates":[{"label":"A","typicalIngredients":["wheat",7]},{"label":"a","typicalIngredients":["soy"]},42]}),{"candidates":[{"label":"A","visualClues":[],"typicalIngredients":["wheat"]}]})
+        self.assertEqual(h.normalize("food",{"candidates":[{"label":"A","typicalIngredients":["wheat",7]},{"label":"a","typicalIngredients":["soy"]},42]}),{"candidates":[{"label":"A","identity":"ambiguous","alternatives":[],"visualClues":[],"typicalIngredients":["wheat"]}],"scene":"food","issue":"none","truncated":False})
         with self.assertRaises(ValueError): h.normalize("label",{"text":42})
     def test_guest_success_and_atomic_limits(self):
         db=FakeDB();model=FakeModel()
@@ -106,7 +106,7 @@ class Tests(unittest.TestCase):
             r=h.handler(guest(hint="sweet preparation"),None)
             self.assertEqual(r["statusCode"],200)
             tx=db.calls[0]["TransactItems"]
-            self.assertEqual([x["Update"]["ExpressionAttributeValues"][":max"]["N"] for x in tx],["2500","60","6",str(h.MONTHLY_METERED_LIMIT-h.UNIT_COST_MICRO_USD+1)])
+            self.assertEqual([x["Update"]["ExpressionAttributeValues"][":max"]["N"] for x in tx],["2499","60","6",str(h.MONTHLY_METERED_LIMIT-h.FOOD_WEIGHT*h.UNIT_COST_MICRO_USD+1)])
             self.assertNotIn("192.0.2.44",json.dumps(tx))
             self.assertNotIn("expires_at",tx[0]["Update"]["UpdateExpression"])
             self.assertIn("sweet preparation",model.calls[0]["messages"][0]["content"][1]["text"])
@@ -134,7 +134,7 @@ class Tests(unittest.TestCase):
     def test_visual_clues_bounded(self):
         d=h.normalize("food",{"candidates":[{"label":"Apple","visualClues":["red peel","gloss",42,"fourth"],"typicalIngredients":["apple"]}]})
         self.assertEqual(d["candidates"][0]["visualClues"],["red peel","gloss"])
-        self.assertEqual(h.normalize("food",{"candidates":[]}),{"candidates":[]})
+        self.assertEqual(h.normalize("food",{"candidates":[]}),{"candidates":[],"scene":"unclear","issue":"none","truncated":False})
 
     def test_grounded_lookup_and_reservations(self):
         class Grounded(FakeModel):

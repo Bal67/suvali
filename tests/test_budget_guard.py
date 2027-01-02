@@ -79,7 +79,7 @@ class BudgetGuardTests(unittest.TestCase):
             result=h.handler(guest(),None)
         self.assertEqual(result["statusCode"],503)
         key=h.SPEND_PREFIX+datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m")
-        self.assertEqual(self.used(db,key),3000)
-        self.assertEqual(self.used(db,"lifetime"),1)
+        self.assertEqual(self.used(db,key),h.FOOD_WEIGHT*h.UNIT_COST_MICRO_USD)
+        self.assertEqual(self.used(db,"lifetime"),h.FOOD_WEIGHT)
 
 if __name__=="__main__":unittest.main()

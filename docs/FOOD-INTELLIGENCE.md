@@ -1,3 +1,5 @@
+> **v0.23.0 release candidate:** see [multi-view recognition](MEAL-RECOGNITION-V2.md) for the new meal recognition pipeline, component limit, testing and weighted scan reservation. The original v0.22.7 description below is historical.
+
 # Food intelligence — v0.22.7 implementation
 
 ## Scope

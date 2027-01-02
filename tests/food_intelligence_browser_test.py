@@ -26,9 +26,9 @@ try:
     if data["kind"]=="food":
      # Simulate the legacy wrong identity *as one region*, then correct it
      # and add the missing beans without invoking a second model.
-     route.fulfill(json={"provider":"Amazon Nova 2 Lite","kind":"food","recognitionMode":"components","reviewReceipt":"signed-test",
-       "candidates":[{"label":"Taco rice bowl","region":"bottom left","visualClues":["orange grains"],"typicalIngredients":["milk","wheat"]},
-                     {"label":"Unidentified food","region":"right","visualClues":["partially eaten"],"typicalIngredients":[]}]})
+     route.fulfill(json={"provider":"Amazon Nova 2 Lite","kind":"food","recognitionMode":"components","recognitionVersion":2,"scene":"food","reviewReceipt":"signed-test",
+       "candidates":[{"label":"Taco rice bowl","region":"bottom left","bbox":[100,530,500,925],"identity":"ambiguous","alternatives":["Spanish rice","Fried rice"],"visualClues":["orange grains"],"typicalIngredients":["milk","wheat"]},
+                     {"label":"Unidentified food","region":"right","bbox":[540,100,950,950],"identity":"unknown","visualClues":["partially eaten"],"typicalIngredients":[]}]})
     elif data["kind"]=="food-review":
      route.fulfill(json={"provider":"Amazon Nova 2 Lite","kind":"food-review","shared":False,"references":{"Spanish rice":[{"fdcId":123,"description":"Rice, Spanish","dataType":"Survey (FNDDS)"}]}})
     else:route.abort()
@@ -36,16 +36,40 @@ try:
    page.goto(BASE)
    page.locator(".aw-home").wait_for()
    page.locator('[data-mode="photo"]:visible').first.click()
-   page.locator(".label-settings summary").click()
+   card=page.locator("#meal-restaurant-card")
+   summary=card.locator("summary")
+   assert summary.is_visible() and "Add restaurant" in summary.inner_text()
+   assert summary.bounding_box()["height"]>=64
+   assert summary.bounding_box()["y"]<page.locator(".capture-primary").bounding_box()["y"]
+   assert summary.bounding_box()["y"]+summary.bounding_box()["height"]<h
+   if os.getenv("PREVIEW_DIR"): page.screenshot(path=str(Path(os.environ["PREVIEW_DIR"])/f"restaurant-{w}.png"))
+   summary.click()
    page.locator("#meal-restaurant").fill("Jimmy Changas")
+   page.get_by_role("button",name="Done",exact=True).click()
+   assert page.locator("#meal-context-error").is_visible() and card.get_attribute("open") is not None
+   assert len(calls)==0
    page.locator("#meal-location").fill("Houston, TX")
+   assert "Jimmy Changas" in summary.inner_text()
+   if os.getenv("PREVIEW_DIR"): page.screenshot(path=str(Path(os.environ["PREVIEW_DIR"])/f"restaurant-open-{w}.png"))
+   page.get_by_role("button",name="Done",exact=True).click()
+   assert card.get_attribute("open") is None and "Houston, TX" in summary.inner_text()
+   assert len(calls)==0
    page.locator("#food-upload").set_input_files(str(FIXTURE))
    page.locator("#food-review-form").wait_for(timeout=10000)
    assert len(calls)==1 and calls[0]["kind"]=="food"
    assert calls[0]["restaurantName"]=="Jimmy Changas"
    assert calls[0]["restaurantLocation"]=="Houston, TX"
    assert "profile" not in calls[0]
-   page.locator("[data-food-label]").nth(0).fill("Spanish rice")
+   assert len(calls[0].get("detailImages",[]))==4
+   assert len(calls[0]["image"])+sum(map(len,calls[0]["detailImages"]))<=980000
+   assert page.locator(".food-region-marker").count()==2
+   assert page.get_by_text("Possible recipe ingredients (unverified)",exact=True).is_visible()
+   page.locator(".food-region-marker").first.click()
+   assert page.locator("[data-food-label]").first.evaluate("(el)=>el===document.activeElement")
+   page.get_by_role("button",name="Spanish rice",exact=True).click()
+   assert page.locator("[data-food-label]").first.input_value()=="Spanish rice"
+   assert not page.locator("[data-food-hypotheses]").first.is_visible()
+   assert len(calls)==1
    page.locator("[data-food-include]").nth(1).uncheck()
    page.get_by_role("button",name="+ Add food").click()
    page.locator("[data-food-label]").nth(2).fill("Refried beans")
@@ -64,7 +88,22 @@ try:
    assert len(calls)==2 # no duplicate review on repeat local check
    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth+1")
    assert not errors,errors
+   # Restaurant context is genuinely optional; a fresh scan without any details uses the original path.
+   page.goto(BASE);page.locator(".aw-home").wait_for()
+   page.locator('[data-mode="photo"]:visible').first.click()
+   assert "Add restaurant" in page.locator("#meal-restaurant-card summary").inner_text()
+   page.locator("#food-upload").set_input_files(str(FIXTURE))
+   page.locator("#food-review-form").wait_for(timeout=10000)
+   assert len(calls)==3 and calls[-1]["kind"]=="food"
+   assert not calls[-1].get("restaurantName") and not calls[-1].get("restaurantLocation")
+   page.get_by_text("Fix recognition with a description",exact=True).click()
+   page.locator("#meal-redo-hint").fill("Rice beside mashed beans")
+   assert len(calls)==3
+   page.get_by_role("button",name="Re-analyze with context").click()
+   page.locator("#food-review-form").wait_for(timeout=10000)
+   assert len(calls)==4 and calls[-1].get("hint")=="Rice beside mashed beans"
+   assert not errors,errors
    page.close()
   browser.close()
-  print("PASS: mobile and desktop component correction, context, USDA reference, no repeat request, no overflow")
+  print("PASS: mobile and desktop prominent optional restaurant card, validation, component correction, context, USDA reference, no repeat request, no overflow")
 finally:server.terminate();server.wait()

@@ -1,5 +1,34 @@
 import {novaEndpoint} from "./nova-config.js";
 export const novaEnabled=()=>Boolean(novaEndpoint);
+// A single model request contains the full photograph and overlapping detail views.
+ // Crops are made from the original decoded image, not from reduced thumbnails.
+export function prepareNovaPhoto(img,kind){
+  const W=img.naturalWidth,H=img.naturalHeight;
+  const make=(x,y,w,h,max)=>{
+    const scale=Math.min(1,max/Math.max(w,h)),canvas=document.createElement("canvas");
+    canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale));
+    const ctx=canvas.getContext("2d");if(!ctx)throw Error("Image conversion unavailable.");
+    ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,x,y,w,h,0,0,canvas.width,canvas.height);
+    return canvas;
+  };
+  const full=make(0,0,W,H,1400),views=[];
+  if(kind==="food"&&Math.min(W,H)>=240&&Math.max(W,H)>=320){
+    const w=Math.ceil(W*.62),h=Math.ceil(H*.62);
+    for(const [x,y] of [[0,0],[W-w,0],[0,H-h],[W-w,H-h]])views.push(make(x,y,w,h,760));
+  }
+  // Sum base64 lengths, so the Lambda 750 KB raw and HTTP request size
+  // stay bounded. If necessary prefer the full photo over low-quality detail.
+  for(const quality of [.85,.72,.58,.44]){
+    const image=full.toDataURL("image/jpeg",quality).split(",")[1];
+    const detailImages=views.map(v=>v.toDataURL("image/jpeg",Math.min(.72,quality)).split(",")[1]);
+    if(image&&image.length+detailImages.reduce((n,v)=>n+v.length,0)<=980000)return {image,detailImages};
+  }
+  for(const quality of [.85,.72,.55,.4]){
+    const image=full.toDataURL("image/jpeg",quality).split(",")[1];
+    if(image&&image.length<=980000)return {image,detailImages:[]};
+  }
+  throw Error("Photo is too large; crop it and try again.");
+}
 export async function analyzeNova({url,kind,client,hint="",restaurantName="",restaurantLocation="",onProgress=()=>{}}){
   if(!novaEnabled())throw Error("Cloud AI is not configured.");
   const headers={"Content-Type":"application/json"};
@@ -10,21 +39,12 @@ export async function analyzeNova({url,kind,client,hint="",restaurantName="",res
   }
   onProgress("Preparing your photo for Amazon Nova…");
   const img=new Image();img.src=url;await img.decode();
-  const scale=Math.min(1,1400/Math.max(img.naturalWidth,img.naturalHeight));
-  const canvas=document.createElement("canvas");
-  canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
-  const ctx=canvas.getContext("2d");if(!ctx)throw Error("Image conversion unavailable.");
-  ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
-  let data;
-  for(const quality of [.85,.72,.55,.4]){
-    data=canvas.toDataURL("image/jpeg",quality).split(",")[1];
-    if(data.length<=1_000_000)break;
-  }
-  if(!data||data.length>1_000_000)throw Error("Photo is too large; crop it and try again.");
-  onProgress("Analyzing with Amazon Nova 2 Lite…");
+  const {image:data,detailImages}=prepareNovaPhoto(img,kind);
+  onProgress(kind==="food"?"Identifying individual foods and details…":"Analyzing with Amazon Nova 2 Lite…");
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30000);
   try{
-    const body={kind,image:data};if(kind==="food"&&hint.trim())body.hint=hint.trim().slice(0,120);
+    const body={kind,image:data};if(kind==="food"&&detailImages.length)body.detailImages=detailImages;
+    if(kind==="food"&&hint.trim())body.hint=hint.trim().slice(0,120);
     if(kind==="food"&&restaurantName.trim()&&restaurantLocation.trim()){
       body.restaurantName=restaurantName.trim().slice(0,100);
       body.restaurantLocation=restaurantLocation.trim().slice(0,100);
